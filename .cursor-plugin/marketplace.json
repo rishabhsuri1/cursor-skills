@@ -1,0 +1,16 @@
+{
+  "name": "cursor-skills",
+  "owner": { "name": "Rishabh Suri" },
+  "metadata": {
+    "description": "Angular and Java skills for Cursor",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "angular-developer",
+      "source": "angular-developer",
+      "description": "Angular code generation and architecture guidance from the angular/angular repository",
+      "license": "MIT"
+    }
+  ]
+}

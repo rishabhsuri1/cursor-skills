@@ -1,0 +1,9 @@
+{
+  "name": "angular-developer",
+  "description": "Angular code generation and architecture guidance from the angular/angular repository",
+  "version": "1.0.0",
+  "author": { "name": "Google LLC (Angular team); packaged by Rishabh Suri" },
+  "repository": "https://github.com/angular/angular/tree/0af5e2a2b8b56d7a63557985bb77873e7f95f3f9/skills/dev-skills/angular-developer",
+  "license": "MIT",
+  "keywords": ["angular", "frontend", "typescript"]
+}
