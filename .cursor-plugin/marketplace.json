@@ -1,6 +1,8 @@
 {
   "name": "cursor-skills",
-  "owner": { "name": "Rishabh Suri" },
+  "owner": {
+    "name": "Rishabh Suri"
+  },
   "metadata": {
     "description": "Angular and Java skills for Cursor",
     "version": "1.0.0"
@@ -10,6 +12,12 @@
       "name": "angular-developer",
       "source": "angular-developer",
       "description": "Angular code generation and architecture guidance from the angular/angular repository",
+      "license": "MIT"
+    },
+    {
+      "name": "java-springboot",
+      "source": "java-springboot",
+      "description": "Spring Boot 3/4 application development guidance from github/awesome-copilot",
       "license": "MIT"
     }
   ]

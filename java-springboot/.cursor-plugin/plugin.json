@@ -1,0 +1,9 @@
+{
+  "name": "java-springboot",
+  "description": "Spring Boot 3/4 application development guidance from github/awesome-copilot",
+  "version": "1.0.0",
+  "author": { "name": "GitHub (awesome-copilot contributors); packaged by Rishabh Suri" },
+  "repository": "https://github.com/github/awesome-copilot/tree/a79765242d31b158ce279f11a88f7eb155a52aea/skills/java-springboot",
+  "license": "MIT",
+  "keywords": ["java", "spring-boot", "backend"]
+}
