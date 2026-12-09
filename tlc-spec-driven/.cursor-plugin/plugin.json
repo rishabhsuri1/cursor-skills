@@ -1,0 +1,15 @@
+{
+  "name": "tlc-spec-driven",
+  "description": "Spec-driven feature planning and implementation (Specify, Design, Tasks, Execute) with gated atomic commits and independent verification. Requires Python 3.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Felipe Rodrigues, Tech Leads Club; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/tech-leads-club/agent-skills/tree/dfcc75e2e0da06c9696be0a515ebb143c78db598",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "spec-driven",
+    "planning",
+    "tech-lead"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "playwright-best-practices",
+  "description": "Playwright testing best practices: E2E, component, API, visual, accessibility, CI/CD, flaky-test debugging",
+  "version": "1.0.0",
+  "author": {
+    "name": "Currents Software Inc.; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/currents-dev/playwright-best-practices-skill/tree/0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "testing",
+    "e2e"
+  ]
+}

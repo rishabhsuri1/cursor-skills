@@ -1,0 +1,15 @@
+{
+  "name": "microservices-patterns",
+  "description": "Microservices architecture patterns: service boundaries, event-driven communication, sagas, resilience",
+  "version": "1.0.0",
+  "author": {
+    "name": "Seth Hobson; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/backend-development/skills/microservices-patterns",
+  "license": "MIT",
+  "keywords": [
+    "microservices",
+    "architecture",
+    "distributed-systems"
+  ]
+}

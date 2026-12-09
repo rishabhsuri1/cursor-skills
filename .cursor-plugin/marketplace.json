@@ -19,6 +19,24 @@
       "source": "java-springboot",
       "description": "Spring Boot 3/4 application development guidance from github/awesome-copilot",
       "license": "MIT"
+    },
+    {
+      "name": "tlc-spec-driven",
+      "source": "tlc-spec-driven",
+      "description": "Spec-driven feature planning and implementation (Specify, Design, Tasks, Execute) with gated atomic commits and independent verification. Requires Python 3.",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "playwright-best-practices",
+      "source": "playwright-best-practices",
+      "description": "Playwright testing best practices: E2E, component, API, visual, accessibility, CI/CD, flaky-test debugging",
+      "license": "MIT"
+    },
+    {
+      "name": "microservices-patterns",
+      "source": "microservices-patterns",
+      "description": "Microservices architecture patterns: service boundaries, event-driven communication, sagas, resilience",
+      "license": "MIT"
     }
   ]
 }

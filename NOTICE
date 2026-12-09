@@ -5,3 +5,15 @@ Copyright 2026 Google LLC. Licensed under the MIT License; see angular-developer
 java-springboot is from github/awesome-copilot:
 https://github.com/github/awesome-copilot/tree/a79765242d31b158ce279f11a88f7eb155a52aea/skills/java-springboot
 Copyright GitHub, Inc. Licensed under the MIT License; see java-springboot/LICENSE.
+
+tlc-spec-driven is by Felipe Rodrigues (github.com/felipfr), Tech Leads Club:
+https://github.com/tech-leads-club/agent-skills/tree/dfcc75e2e0da06c9696be0a515ebb143c78db598/packages/skills-catalog/skills/(development)/tlc-spec-driven
+Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); see tlc-spec-driven/LICENSE. Redistributed unmodified. Requires Python 3 for its gate scripts.
+
+playwright-best-practices is from currents-dev/playwright-best-practices-skill:
+https://github.com/currents-dev/playwright-best-practices-skill/tree/0b75b5835a87de1fdd202ba965f3bc5a27738fdf
+Copyright (c) 2026 Currents Software Inc. Licensed under the MIT License; see playwright-best-practices/LICENSE.
+
+microservices-patterns is from wshobson/agents:
+https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/backend-development/skills/microservices-patterns
+Copyright (c) 2024 Seth Hobson. Licensed under the MIT License; see microservices-patterns/LICENSE.
