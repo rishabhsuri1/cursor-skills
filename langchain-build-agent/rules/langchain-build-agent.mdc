@@ -1,0 +1,6 @@
+---
+description: LangChain / LangGraph agent conventions; apply the langchain-build-agent skill
+globs: "**/workflow.py, **/*agent*.py, **/agent/**/*.py, **/agents/**/*.py, **/graph*.py"
+alwaysApply: false
+---
+When creating or editing LangChain / LangGraph agent code in these files, read and follow the langchain-build-agent skill (its SKILL.md) before writing code.

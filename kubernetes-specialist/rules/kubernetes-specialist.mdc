@@ -1,0 +1,6 @@
+---
+description: Kubernetes / Helm conventions; apply the kubernetes-specialist skill
+globs: "**/Chart.yaml, **/values*.yaml, **/templates/**/*.yaml, **/templates/**/*.tpl, **/manifests/**/*.yaml, **/helm*/**/*.yaml, **/k8s/**/*.yaml"
+alwaysApply: false
+---
+When creating or editing Kubernetes / Helm code in these files, read and follow the kubernetes-specialist skill (its SKILL.md and references/) before writing code.

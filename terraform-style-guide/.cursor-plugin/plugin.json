@@ -1,0 +1,15 @@
+{
+  "name": "terraform-style-guide",
+  "description": "HashiCorp Terraform style conventions: file layout, naming, formatting, variables, outputs and security (official HashiCorp skill)",
+  "version": "1.0.0",
+  "author": {
+    "name": "HashiCorp, Inc.; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/hashicorp/agent-skills/tree/5e30fa5c867ba6777c37e4206babfd08049c396f/plugins/terraform/skills/terraform-style-guide",
+  "license": "MPL-2.0",
+  "keywords": [
+    "terraform",
+    "iac",
+    "hcl"
+  ]
+}

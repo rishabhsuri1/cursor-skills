@@ -1,0 +1,15 @@
+{
+  "name": "qdrant-search-quality",
+  "description": "Diagnose and improve Qdrant search relevance: embeddings, hybrid search, fusion, reranking and retrieval evaluation (official Qdrant skill)",
+  "version": "1.0.0",
+  "author": {
+    "name": "Qdrant Solutions GmbH; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/qdrant/skills/tree/256352348c5865de14a0763e3a62aeafa94565ec/skills/qdrant-search-quality",
+  "license": "Apache-2.0",
+  "keywords": [
+    "qdrant",
+    "vector-search",
+    "rag"
+  ]
+}

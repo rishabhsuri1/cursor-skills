@@ -9,3 +9,13 @@ Agent skills for Cursor.
 | [tlc-spec-driven](tlc-spec-driven/skills/tlc-spec-driven/SKILL.md) | tech-leads-club/agent-skills (requires Python 3) | CC BY 4.0 |
 | [playwright-best-practices](playwright-best-practices/skills/playwright-best-practices/SKILL.md) | currents-dev/playwright-best-practices-skill | MIT |
 | [microservices-patterns](microservices-patterns/skills/microservices-patterns/SKILL.md) | wshobson/agents | MIT |
+| [fastapi](fastapi/skills/fastapi/SKILL.md) | fastapi/fastapi | MIT |
+| [langchain-build-agent](langchain-build-agent/skills/langchain-build-agent/SKILL.md) | langchain-ai/langchain-skills | MIT |
+| [mcp-builder](mcp-builder/skills/mcp-builder/SKILL.md) | anthropics/skills | Apache-2.0 |
+| [mongodb-schema-design](mongodb-schema-design/skills/mongodb-schema-design/SKILL.md) | mongodb/agent-skills | Apache-2.0 |
+| [multi-stage-dockerfile](multi-stage-dockerfile/skills/multi-stage-dockerfile/SKILL.md) | github/awesome-copilot | MIT |
+| [kubernetes-specialist](kubernetes-specialist/skills/kubernetes-specialist/SKILL.md) | jeffallan/claude-skills | MIT |
+| [terraform-style-guide](terraform-style-guide/skills/terraform-style-guide/SKILL.md) | hashicorp/agent-skills | MPL-2.0 |
+| [azure-pipelines-generator](azure-pipelines-generator/skills/azure-pipelines-generator/SKILL.md) | akin-ozer/cc-devops-skills | Apache-2.0 |
+| [python-testing-patterns](python-testing-patterns/skills/python-testing-patterns/SKILL.md) | wshobson/agents | MIT |
+| [qdrant-search-quality](qdrant-search-quality/skills/qdrant-search-quality/SKILL.md) | qdrant/skills | Apache-2.0 |

@@ -1,0 +1,15 @@
+{
+  "name": "mongodb-schema-design",
+  "description": "MongoDB schema design: document model, embed vs reference, design patterns and anti-patterns (official MongoDB skill)",
+  "version": "1.0.0",
+  "author": {
+    "name": "MongoDB, Inc.; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/mongodb/agent-skills/tree/967cbea1a51e6b9387304e1e88ebf57151207c70/skills/mongodb-schema-design",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mongodb",
+    "schema",
+    "nosql"
+  ]
+}

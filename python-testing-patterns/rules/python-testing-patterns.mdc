@@ -1,0 +1,6 @@
+---
+description: Python test (pytest) conventions; apply the python-testing-patterns skill
+globs: "**/tests/**/*.py, **/test_*.py, **/*_test.py, **/conftest.py, **/pytest.ini, **/requirements-test.txt"
+alwaysApply: false
+---
+When creating or editing Python test (pytest) code in these files, read and follow the python-testing-patterns skill (its SKILL.md and references/) before writing code.

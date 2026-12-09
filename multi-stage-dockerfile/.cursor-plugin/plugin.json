@@ -1,0 +1,15 @@
+{
+  "name": "multi-stage-dockerfile",
+  "description": "Optimized, secure multi-stage Dockerfiles for any language or framework",
+  "version": "1.0.0",
+  "author": {
+    "name": "GitHub, Inc.; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/github/awesome-copilot/tree/a79765242d31b158ce279f11a88f7eb155a52aea/skills/multi-stage-dockerfile",
+  "license": "MIT",
+  "keywords": [
+    "docker",
+    "containers",
+    "dockerfile"
+  ]
+}

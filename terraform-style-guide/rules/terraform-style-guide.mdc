@@ -1,0 +1,6 @@
+---
+description: Terraform conventions; apply the terraform-style-guide skill
+globs: "**/*.tf, **/*.tfvars, **/*.tf.json, **/*.hcl"
+alwaysApply: false
+---
+When creating or editing Terraform code in these files, read and follow the terraform-style-guide skill (its SKILL.md and SECURITY.md) before writing code.

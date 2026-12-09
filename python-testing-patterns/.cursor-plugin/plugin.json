@@ -1,0 +1,15 @@
+{
+  "name": "python-testing-patterns",
+  "description": "pytest testing patterns: fixtures, mocking, parametrization, async tests and test organisation",
+  "version": "1.0.0",
+  "author": {
+    "name": "Seth Hobson; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/python-development/skills/python-testing-patterns",
+  "license": "MIT",
+  "keywords": [
+    "python",
+    "pytest",
+    "testing"
+  ]
+}

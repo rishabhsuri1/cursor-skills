@@ -1,0 +1,15 @@
+{
+  "name": "fastapi",
+  "description": "FastAPI best practices: path operations, Pydantic models, dependencies, responses and streaming",
+  "version": "1.0.0",
+  "author": {
+    "name": "Sebastián Ramírez (FastAPI); packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/fastapi/fastapi/tree/91a970723a78d4d7fc0ec91f67a143c5eb61a616/fastapi/.agents/skills/fastapi",
+  "license": "MIT",
+  "keywords": [
+    "fastapi",
+    "python",
+    "api"
+  ]
+}

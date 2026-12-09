@@ -1,0 +1,6 @@
+---
+description: Qdrant vector search / RAG retrieval conventions; apply the qdrant-search-quality skill
+globs: "**/*qdrant*.py, **/*vector*.py, **/kb/**/*.py, **/ingestion/**/*.py"
+alwaysApply: false
+---
+When creating or editing Qdrant vector search / RAG retrieval code in these files, read and follow the qdrant-search-quality skill (its SKILL.md and the sub-guides under diagnosis/ and search-strategies/) before writing code.

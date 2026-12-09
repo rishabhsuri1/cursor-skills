@@ -1,0 +1,6 @@
+---
+description: Azure Pipelines YAML conventions; apply the azure-pipelines-generator skill
+globs: "**/azure-pipelines*.yml, **/azure-pipeline*.yml, **/azure-pipeline*.yaml, **/*-pipelines.yml, **/*-pipeline.yml, **/.azuredevops/**/*.yml, **/.azuredevops/**/*.yaml"
+alwaysApply: false
+---
+When creating or editing Azure Pipelines YAML code in these files, read and follow the azure-pipelines-generator skill (its SKILL.md, docs/ and examples/) before writing code.

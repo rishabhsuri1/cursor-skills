@@ -1,0 +1,6 @@
+---
+description: Dockerfile conventions; apply the multi-stage-dockerfile skill
+globs: "**/Dockerfile, **/Dockerfile.*, **/*.Dockerfile, **/*.Dockerfile-*, **/docker-compose*.yml, **/.dockerignore"
+alwaysApply: false
+---
+When creating or editing Dockerfile code in these files, read and follow the multi-stage-dockerfile skill (its SKILL.md) before writing code.

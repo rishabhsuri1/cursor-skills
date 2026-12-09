@@ -4,7 +4,7 @@
     "name": "Rishabh Suri"
   },
   "metadata": {
-    "description": "Angular and Java skills for Cursor",
+    "description": "Team skills for Cursor: Angular, Java/Spring Boot, Python/FastAPI, AI agents, MCP, MongoDB, Qdrant, Docker, Kubernetes, Terraform, Azure Pipelines and testing",
     "version": "1.0.0"
   },
   "plugins": [
@@ -37,6 +37,66 @@
       "source": "microservices-patterns",
       "description": "Microservices architecture patterns: service boundaries, event-driven communication, sagas, resilience",
       "license": "MIT"
+    },
+    {
+      "name": "fastapi",
+      "source": "fastapi",
+      "description": "FastAPI best practices: path operations, Pydantic models, dependencies, responses and streaming",
+      "license": "MIT"
+    },
+    {
+      "name": "langchain-build-agent",
+      "source": "langchain-build-agent",
+      "description": "Current guidance for building and modifying LLM agents with LangChain, LangGraph and Deep Agents (official LangChain skill)",
+      "license": "MIT"
+    },
+    {
+      "name": "mcp-builder",
+      "source": "mcp-builder",
+      "description": "Building high-quality MCP (Model Context Protocol) servers in Python (FastMCP) or TypeScript, with tool design and evaluation guidance",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "mongodb-schema-design",
+      "source": "mongodb-schema-design",
+      "description": "MongoDB schema design: document model, embed vs reference, design patterns and anti-patterns (official MongoDB skill)",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "multi-stage-dockerfile",
+      "source": "multi-stage-dockerfile",
+      "description": "Optimized, secure multi-stage Dockerfiles for any language or framework",
+      "license": "MIT"
+    },
+    {
+      "name": "kubernetes-specialist",
+      "source": "kubernetes-specialist",
+      "description": "Kubernetes workloads, manifests, Helm charts, RBAC, networking, storage and troubleshooting",
+      "license": "MIT"
+    },
+    {
+      "name": "terraform-style-guide",
+      "source": "terraform-style-guide",
+      "description": "HashiCorp Terraform style conventions: file layout, naming, formatting, variables, outputs and security (official HashiCorp skill)",
+      "license": "MPL-2.0"
+    },
+    {
+      "name": "azure-pipelines-generator",
+      "source": "azure-pipelines-generator",
+      "description": "Generate and restructure Azure DevOps pipeline YAML: stages, jobs, steps, reusable templates and Kubernetes deploys",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "python-testing-patterns",
+      "source": "python-testing-patterns",
+      "description": "pytest testing patterns: fixtures, mocking, parametrization, async tests and test organisation",
+      "license": "MIT"
+    },
+    {
+      "name": "qdrant-search-quality",
+      "source": "qdrant-search-quality",
+      "description": "Diagnose and improve Qdrant search relevance: embeddings, hybrid search, fusion, reranking and retrieval evaluation (official Qdrant skill)",
+      "license": "Apache-2.0"
     }
   ]
 }

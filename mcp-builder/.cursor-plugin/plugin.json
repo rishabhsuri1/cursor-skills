@@ -1,0 +1,15 @@
+{
+  "name": "mcp-builder",
+  "description": "Building high-quality MCP (Model Context Protocol) servers in Python (FastMCP) or TypeScript, with tool design and evaluation guidance",
+  "version": "1.0.0",
+  "author": {
+    "name": "Anthropic, PBC; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/mcp-builder",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "fastmcp",
+    "tools"
+  ]
+}

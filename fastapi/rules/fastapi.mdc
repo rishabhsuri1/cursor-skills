@@ -1,0 +1,6 @@
+---
+description: FastAPI / Python API conventions; apply the fastapi skill
+globs: "**/api/**/*.py, **/routers/**/*.py, **/main.py, **/run_api.py, **/requirements*.txt, **/pyproject.toml"
+alwaysApply: false
+---
+When creating or editing FastAPI / Python API code in these files, read and follow the fastapi skill (its SKILL.md and references/) before writing code.

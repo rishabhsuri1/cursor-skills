@@ -1,0 +1,15 @@
+{
+  "name": "kubernetes-specialist",
+  "description": "Kubernetes workloads, manifests, Helm charts, RBAC, networking, storage and troubleshooting",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jeff Allan (github.com/Jeffallan); packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/jeffallan/claude-skills/tree/a9c76ea7dd65cf16ab1f035273a96baecd784a32/plugin/skills/kubernetes-specialist",
+  "license": "MIT",
+  "keywords": [
+    "kubernetes",
+    "helm",
+    "aks"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "langchain-build-agent",
+  "description": "Current guidance for building and modifying LLM agents with LangChain, LangGraph and Deep Agents (official LangChain skill)",
+  "version": "1.0.0",
+  "author": {
+    "name": "LangChain, Inc.; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/langchain-ai/langchain-skills/tree/bbbd588d87c4e54d2390057b4241625cac181d2f/skills/langchain-build-agent",
+  "license": "MIT",
+  "keywords": [
+    "langchain",
+    "langgraph",
+    "agents",
+    "llm"
+  ]
+}

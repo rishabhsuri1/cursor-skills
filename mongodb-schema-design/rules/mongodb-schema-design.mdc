@@ -1,0 +1,6 @@
+---
+description: MongoDB data model conventions; apply the mongodb-schema-design skill
+globs: "**/model/**/*.java, **/repository/**/*.java, **/*Repository.java, **/init-mongo.js, **/DBscripts/**/*.js"
+alwaysApply: false
+---
+When creating or editing MongoDB data model code in these files, read and follow the mongodb-schema-design skill (its SKILL.md and references/) before writing code.

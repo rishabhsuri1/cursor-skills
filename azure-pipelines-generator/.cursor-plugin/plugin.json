@@ -1,0 +1,15 @@
+{
+  "name": "azure-pipelines-generator",
+  "description": "Generate and restructure Azure DevOps pipeline YAML: stages, jobs, steps, reusable templates and Kubernetes deploys",
+  "version": "1.0.0",
+  "author": {
+    "name": "Akin Ozer; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/akin-ozer/cc-devops-skills/tree/276af751e659315aaf56d3ad13d7c26f4e72e28a/devops-skills-plugin/skills/azure-pipelines-generator",
+  "license": "Apache-2.0",
+  "keywords": [
+    "azure-devops",
+    "azure-pipelines",
+    "ci-cd"
+  ]
+}

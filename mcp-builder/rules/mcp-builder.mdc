@@ -1,0 +1,6 @@
+---
+description: MCP server conventions; apply the mcp-builder skill
+globs: "**/mcp_*.py, **/*_mcp_server.py, **/*mcp*/**/*.py, **/Dockerfile*mcp*, **/requirements*mcp*.txt"
+alwaysApply: false
+---
+When creating or editing MCP server code in these files, read and follow the mcp-builder skill (its SKILL.md and reference/) before writing code.

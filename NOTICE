@@ -17,3 +17,43 @@ Copyright (c) 2026 Currents Software Inc. Licensed under the MIT License; see pl
 microservices-patterns is from wshobson/agents:
 https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/backend-development/skills/microservices-patterns
 Copyright (c) 2024 Seth Hobson. Licensed under the MIT License; see microservices-patterns/LICENSE.
+
+fastapi is from fastapi/fastapi:
+https://github.com/fastapi/fastapi/tree/91a970723a78d4d7fc0ec91f67a143c5eb61a616/fastapi/.agents/skills/fastapi
+Copyright (c) 2018 Sebastián Ramírez. Licensed under MIT; see fastapi/LICENSE. Redistributed unmodified.
+
+langchain-build-agent is from langchain-ai/langchain-skills:
+https://github.com/langchain-ai/langchain-skills/tree/bbbd588d87c4e54d2390057b4241625cac181d2f/skills/langchain-build-agent
+Copyright (c) LangChain, Inc.. Licensed under MIT; see langchain-build-agent/LICENSE. Redistributed unmodified.
+
+mcp-builder is from anthropics/skills:
+https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/mcp-builder
+Copyright 2026 Anthropic, PBC. Licensed under Apache-2.0; see mcp-builder/LICENSE. Redistributed unmodified.
+
+mongodb-schema-design is from mongodb/agent-skills:
+https://github.com/mongodb/agent-skills/tree/967cbea1a51e6b9387304e1e88ebf57151207c70/skills/mongodb-schema-design
+Copyright MongoDB, Inc.. Licensed under Apache-2.0; see mongodb-schema-design/LICENSE. Redistributed unmodified.
+
+multi-stage-dockerfile is from github/awesome-copilot:
+https://github.com/github/awesome-copilot/tree/a79765242d31b158ce279f11a88f7eb155a52aea/skills/multi-stage-dockerfile
+Copyright GitHub, Inc.. Licensed under MIT; see multi-stage-dockerfile/LICENSE. Redistributed unmodified.
+
+kubernetes-specialist is from jeffallan/claude-skills:
+https://github.com/jeffallan/claude-skills/tree/a9c76ea7dd65cf16ab1f035273a96baecd784a32/plugin/skills/kubernetes-specialist
+Copyright (c) 2025 Jeff Allan (github.com/Jeffallan). Licensed under MIT; see kubernetes-specialist/LICENSE. Redistributed unmodified.
+
+terraform-style-guide is from hashicorp/agent-skills:
+https://github.com/hashicorp/agent-skills/tree/5e30fa5c867ba6777c37e4206babfd08049c396f/plugins/terraform/skills/terraform-style-guide
+Copyright HashiCorp, Inc.. Licensed under MPL-2.0; see terraform-style-guide/LICENSE. MPL-2.0 is file-level copyleft; the files are redistributed unmodified.
+
+azure-pipelines-generator is from akin-ozer/cc-devops-skills:
+https://github.com/akin-ozer/cc-devops-skills/tree/276af751e659315aaf56d3ad13d7c26f4e72e28a/devops-skills-plugin/skills/azure-pipelines-generator
+Copyright Akin Ozer. Licensed under Apache-2.0; see azure-pipelines-generator/LICENSE. Redistributed unmodified.
+
+python-testing-patterns is from wshobson/agents:
+https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/python-development/skills/python-testing-patterns
+Copyright (c) 2024 Seth Hobson. Licensed under MIT; see python-testing-patterns/LICENSE. Redistributed unmodified.
+
+qdrant-search-quality is from qdrant/skills:
+https://github.com/qdrant/skills/tree/256352348c5865de14a0763e3a62aeafa94565ec/skills/qdrant-search-quality
+Copyright 2026 Qdrant Solutions GmbH. Licensed under Apache-2.0; see qdrant-search-quality/LICENSE. Redistributed unmodified.
