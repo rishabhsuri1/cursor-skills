@@ -1,0 +1,6 @@
+---
+description: Angular conventions; apply the angular-developer skill
+globs: "**/*.component.ts, **/*.component.html, **/*.component.scss, **/*.service.ts, **/*.directive.ts, **/*.pipe.ts, **/*.routes.ts, **/angular.json"
+alwaysApply: false
+---
+When creating or editing Angular code in these files, read and follow the angular-developer skill (its SKILL.md and references/) before writing code.

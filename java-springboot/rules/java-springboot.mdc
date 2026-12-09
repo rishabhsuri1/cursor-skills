@@ -1,0 +1,6 @@
+---
+description: Spring Boot conventions; apply the java-springboot skill
+globs: "**/*.java, **/pom.xml, **/build.gradle, **/build.gradle.kts, **/application*.yml, **/application*.yaml, **/application*.properties"
+alwaysApply: false
+---
+When creating or editing Java or Spring Boot code or build/config files, read and follow the java-springboot skill (its SKILL.md and references/) before writing code.

@@ -1,0 +1,6 @@
+---
+description: Playwright testing conventions; apply the playwright-best-practices skill
+globs: "**/*.spec.ts, **/*.spec.js, **/*.e2e.ts, **/playwright.config.*"
+alwaysApply: false
+---
+When creating or editing Playwright tests or the Playwright config, read and follow the playwright-best-practices skill (its SKILL.md and the relevant reference guides) before writing code.
