@@ -4,7 +4,7 @@ description: "LINQX UX/UI designer for frac-pro-ops fracproop-ui (Angular 9.1): 
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.2.0
+  version: 1.3.0
 ---
 # LINQX UX designer: Sean Color Admin theme (frac-pro-ops fracproop-ui)
 
@@ -47,8 +47,8 @@ metadata:
 - Dashboards use the theme widgets: `widget-stats`, `widget-chart`, `widget-list` and `widget-todolist`. Tabs use `nav-tabs` + `tab-content`. Dialogs use the existing `modal` styling.
 - Grids use the Bootstrap 4 `row`/`col-*` layout. Keep the column rhythm and panel order of neighbouring screens.
 
-## Screen structure (dashboards and data-heavy screens)
-1. Before building a dashboard or data-heavy screen, propose its structure: the distinct sections or pages, what each one shows, and how the user moves between them. **Get the developer's confirmation before writing code.**
+## Mockup approval and screen structure
+1. **Gate, for any UI change:** before any development or code change, build a mockup (static HTML with the theme's classes, kept outside the app source) and show it in a browser tab, e.g. Cursor's browser preview. For a dashboard or data-heavy screen, the mockup also shows its structure: the distinct sections or pages, what each one shows, and how the user moves between them. **Wait for the developer's explicit approval of the mockup before writing code;** revise and re-show it until approved.
 2. One purpose per screen. Don't stack a list and its detail, or several unrelated blocks, onto one long page; put the detail on its own route (e.g. `/proposals/:id`), a side panel or a tab.
 3. No unbounded tables. Paginate (10–25 rows, server-side for large data) with working search and filters.
 4. Dashboard order: page header naming the selected item, then KPI cards, then status or stage views, then charts, then paged detail tables.
