@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -61,6 +61,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 5.4. Follow the existing patterns in the module you touch (structure, naming, services, error handling, styling). Reuse existing helpers before adding new ones.
 5.5. Stack skills and rules apply automatically by file globs and descriptions: Angular 9, Java / Spring Boot, FastAPI, linqx-ux-designer, linqx-ops-offline-sync and others. Follow them; this skill doesn't restate them.
 5.6. Keep each change minimal. If the design turns out wrong or incomplete, stop, revise the design via Phase 4 and get sign-off again before continuing.
+5.7. **Services you start stay running.** Any service you start during development (dev server, API, watcher, database, emulator) keeps running after the work is done, so the user can verify it. Tell the user each one's URL or port, the command that started it and how to stop it. Don't stop or shut them down when your task completes; stop one only if the user asks.
 
 ## Phase 6: Self-check before check-in
 6.1. Before check-in, follow the **linqx-dev-self-check** skill.
@@ -69,4 +70,4 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 7.1. Check the repo's `git log` for its commit message convention, and reference the work item the same way (for example `AB#<id>`, which links the commit in ADO).
 7.2. For pushing, merging and pull requests, follow the **linqx-branching-strategy** skill.
 7.3. Don't change the work item's state yourself; leave moving it to QA to the developer.
-7.4. Output: the commit list, the self-check summary and a final status for the work item.
+7.4. Output: the commit list, the self-check summary, the services left running (from 5.7) and a final status for the work item.
