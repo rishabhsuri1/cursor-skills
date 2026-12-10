@@ -4,7 +4,7 @@ description: "LINQX branching, merge and pull request strategy for frac-pro-ops 
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.0.1
+  version: 1.1.0
 ---
 
 # LINQX branching strategy (frac-pro-ops, chat-ai)
@@ -22,6 +22,13 @@ metadata:
 - Names are lowercase with underscores: `release_preprod` and `unified_preprod`, not `pre-prod`.
 - `release_production`, `release_dev` and `unified_dev` also exist in the repo, but they are **not** part of this flow. Don't use them unless the tech lead says so.
 - Ignore personal, backup, `_old` and `*-revert-from-*` branches as targets.
+
+## 0. Start of development — pull latest, then cut the feature branch
+0.1. Before starting work on any new feature or work item, pull the latest code for the relevant repo from its correct base branch, then cut a new feature branch off that pull. All development changes go on that feature branch. Raising the pull request and the rest of the flow follow the sections below.
+0.2. Ask the developer which target environment the work is for (QA, UAT, pre-prod or production) if they haven't said. Don't hardcode or guess branch names; branch names can change, so resolve the base from the repo's current branches (and the Branch set table for frac-pro-ops) and confirm it with the developer before pulling.
+0.3. **frac-pro-ops:** the base is the production branch, whatever the target environment.
+0.4. **chat-ai:** there is no branching strategy yet, so the base is the QA branch, whatever the target environment.
+0.5. Feature-branch naming and the PR/merge flow remain as defined in sections 1–7.
 
 ## 1. Cut the feature branch
 1.1. One feature branch per user story (a task or bug uses its parent story's branch unless the tech lead says otherwise).
@@ -56,4 +63,4 @@ metadata:
 Ask the user before each of these, showing the exact branch names: creating the feature branch, pushing it, each merge into a `release_*` branch, conflict resolutions that touch others' code, and each PR.
 
 ## chat-ai
-chat-ai does **not** have `release_*` or `unified_*` branches. Its environment branches (verified in ADO) are `main`, `qa`, `uat`, `preprod` and `prod`, and its work branches use prefixes such as `story/us-<id>-<description>`, `feature/...`, `task/...` and `fix/...`. The flow above doesn't apply as-is: confirm the base, merge and PR targets with the tech lead before branching in chat-ai, and don't invent `release_*` / `unified_*` names there.
+chat-ai does **not** have `release_*` or `unified_*` branches. Its environment branches (verified in ADO) are `main`, `qa`, `uat`, `preprod` and `prod`, and its work branches use prefixes such as `story/us-<id>-<description>`, `feature/...`, `task/...` and `fix/...`. The flow above doesn't apply as-is: cut feature branches from the latest QA branch (see 0.4); confirm merge and PR targets with the tech lead before merging or raising a PR in chat-ai, and don't invent `release_*` / `unified_*` names there.
