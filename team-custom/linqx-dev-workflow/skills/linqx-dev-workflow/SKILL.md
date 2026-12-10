@@ -4,12 +4,12 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
 
-**Guardrails:** no ADO writes except the Phase 3 "Needs clarification" comment and the Phase 7 feature-branch push and PR, each only after the user confirms; never create, change or delete ADO service hooks.
+**Guardrails:** no ADO writes beyond what the user confirms (such as the Phase 3 "Needs clarification" comment); never force-push; never create, change or delete ADO service hooks.
 
 ## Scope
 - **frac-pro-ops**: `fracproop-ui` (Angular 9.1 NgModule, Bootstrap 4.4 / Color Admin v4.6) and the Java 21 / Spring Boot microservices.
@@ -37,7 +37,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 2.4. **Comment history** on the item and its parent: decisions, clarifications and changed requirements. Later comments override the description.
 2.5. **Attachments**: mockups, screenshots, specs, sample data.
 2.6. **Linked design docs**: wiki pages, hyperlinks, attached documents, or a design section in the description of the item or its parent story.
-2.7. **Linked PRs, branches and commits**: what was already changed and where.
+2.7. **Linked code**: PRs and commits already made for the item, and what they changed.
 2.8. Output: a context summary covering what's being asked, what already exists, the touched repo(s) and modules, dependencies, and any conflicts between sources.
 
 ## Phase 3: Open questions
@@ -54,7 +54,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 4.2. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO is an ADO write: hand it to the user or ask first.
 
 ## Phase 5: Implementation
-5.1. Create or check out a feature branch for the work item, following the repo's existing branch naming.
+5.1. For branching, follow the **linqx-branching-strategy** skill.
 5.2. Implement against the approved design and acceptance criteria only. Anything outside the work item goes back to the user as a new item; don't fold it in.
 5.3. Break the work into **small, lean commits**, each one a coherent step that builds.
 5.4. Follow the existing patterns in the module you touch (structure, naming, services, error handling, styling). Reuse existing helpers before adding new ones.
@@ -71,11 +71,6 @@ Same checks as the team rule `linqx-dev-self-check`. Report each as pass or fail
 
 ## Phase 7: Check-in
 7.1. Check the repo's `git log` for its commit message convention, and reference the work item the same way (for example `AB#<id>`, which links the commit in ADO).
-7.2. Push the **feature branch** only. **Never push directly to protected branches** (main, master, develop, release/*), and never force-push a shared branch.
-7.3. Raise a PR into the repo's usual target branch with:
-   - a summary of the change
-   - the linked work item
-   - test notes (from 6.2)
-   - the impact summary (from 6.3 / 6.5)
-7.4. Creating the PR and linking it to the work item are ADO writes: show the PR title and description to the user and create it only after they confirm. Don't change the work item's state yourself; leave moving it to QA to the developer.
-7.5. Output: the branch, commit list, PR link and a final status for the work item.
+7.2. For pushing, merging and pull requests, follow the **linqx-branching-strategy** skill.
+7.3. Don't change the work item's state yourself; leave moving it to QA to the developer.
+7.4. Output: the commit list, the self-check summary and a final status for the work item.

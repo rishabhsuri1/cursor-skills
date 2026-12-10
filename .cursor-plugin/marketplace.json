@@ -183,6 +183,12 @@
       "license": "UNLICENSED"
     },
     {
+      "name": "linqx-branching-strategy",
+      "source": "team-custom/linqx-branching-strategy",
+      "description": "LINQX team skill + rule: branching, merge and PR promotion strategy for frac-pro-ops (feature from unified_production, merge into release_qa / release_uat / release_preprod, PR to unified_qa / unified_uat / unified_preprod) and the chat-ai branch note",
+      "license": "UNLICENSED"
+    },
+    {
       "name": "linqx-prompt-writing",
       "source": "team-custom/linqx-prompt-writing",
       "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",

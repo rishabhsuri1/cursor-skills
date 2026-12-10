@@ -1,5 +1,6 @@
 ---
 description: "Apply when creating or editing frontend UI in frac-pro-ops fracproop-ui (Angular 9.1): component .html, .scss, .css or .component.ts files, styles*, index.html, Color Admin theme layout, screens, dialogs, forms, tables, dashboards, widgets, icons or colours."
+globs: "**/fracproop-ui/src/**/*.html, **/fracproop-ui/src/**/*.scss, **/fracproop-ui/src/**/*.css, **/fracproop-ui/src/**/*.component.ts, **/fracproop-ui/src/styles*, **/fracproop-ui/src/index.html"
 alwaysApply: false
 ---
 Load the **linqx-ux-designer** skill (`skills/linqx-ux-designer/SKILL.md` in this plugin) and follow it. Apply it before changing any template, layout or style.
