@@ -145,6 +145,18 @@
       "source": "k8s-agent-skills",
       "description": "56 Kubernetes, Helm, and cloud-native specialist skills",
       "license": "MIT"
+    },
+    {
+      "name": "302-frameworks-spring-boot-rest",
+      "source": "team-custom/302-frameworks-spring-boot-rest",
+      "description": "Spring Boot REST API design: status codes, DTOs, validation, idempotency keys (409), ETag/If-Match concurrency (412), Problem Details and contract-first OpenAPI",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "linqx-ops-offline-sync",
+      "source": "team-custom/linqx-ops-offline-sync",
+      "description": "LINQX team rule: one write path for offline queueing and direct API calls in the frac-pro-ops operations module (Angular 9.1), with idempotency keys and 409/412 conflict handling",
+      "license": "UNLICENSED"
     }
   ]
 }

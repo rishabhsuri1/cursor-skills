@@ -1,0 +1,6 @@
+---
+description: "Spring Boot REST API conventions; apply the 302-frameworks-spring-boot-rest skill"
+globs: "**/*Controller.java, **/*RestController.java, **/*Resource.java, **/*Advice.java, **/openapi*.yml, **/openapi*.yaml"
+alwaysApply: false
+---
+When creating or editing Spring Boot REST controllers, controller advice or OpenAPI contracts in these files, read and follow the 302-frameworks-spring-boot-rest skill (its SKILL.md and references/) before writing code. In particular: accept an Idempotency-Key on POST creates and return 409 Conflict on a key collision; use ETag with If-Match on updates and return 412 Precondition Failed on a stale version (304 Not Modified for If-None-Match); and return errors as Problem Details.

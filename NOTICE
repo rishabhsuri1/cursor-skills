@@ -77,3 +77,7 @@ Copyright Amin Borghei. Licensed under MIT with the Commons Clause; see senior-d
 k8s-agent-skills is from kubexa-technologies/k8s-agent-skills:
 https://github.com/kubexa-technologies/k8s-agent-skills/tree/ae057f7a9b81035438d0a776cbf76f156831a10c
 Copyright Kubexa Technologies. Licensed under MIT; see k8s-agent-skills/LICENSE. The 56 skills listed by skills.sh are redistributed unmodified.
+
+302-frameworks-spring-boot-rest is from jabrena/plinth (Plinth Toolkit, v0.19.0):
+https://github.com/jabrena/plinth/tree/65e9d09da3abf0a6f1bea2ec2fe9c4d043661da4/skills/302-frameworks-spring-boot-rest
+Copyright Juan Antonio Breña Moral. Licensed under Apache-2.0; see team-custom/302-frameworks-spring-boot-rest/LICENSE. Redistributed unmodified.

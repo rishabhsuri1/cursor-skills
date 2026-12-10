@@ -27,3 +27,12 @@ Agent skills for Cursor.
 | [logging-best-practices](logging-best-practices/skills/logging-best-practices/SKILL.md) | mindrally/skills | Apache-2.0 |
 | [senior-devops](senior-devops/skills/senior-devops/SKILL.md) | borghei/claude-skills | MIT + Commons Clause |
 | [k8s-agent-skills (56 skills)](k8s-agent-skills/skills/) | kubexa-technologies/k8s-agent-skills | MIT |
+
+## Team custom plugins
+
+Plugins the team writes or curates itself live under [`team-custom/`](team-custom/), apart from the third-party marketplace plugins at the repo root. Each one is a normal plugin folder (`.cursor-plugin/plugin.json` plus `rules/` and/or `skills/`) and is listed in `.cursor-plugin/marketplace.json` with a `team-custom/<name>` source.
+
+| Plugin | Type | Source | License |
+|---|---|---|---|
+| [302-frameworks-spring-boot-rest](team-custom/302-frameworks-spring-boot-rest/skills/302-frameworks-spring-boot-rest/SKILL.md) | Skill + rule | jabrena/plinth | Apache-2.0 |
+| [linqx-ops-offline-sync](team-custom/linqx-ops-offline-sync/rules/linqx-ops-offline-sync.mdc) | Rule (Apply Intelligently) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |

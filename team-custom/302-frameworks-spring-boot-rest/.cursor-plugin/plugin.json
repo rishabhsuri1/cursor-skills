@@ -1,0 +1,9 @@
+{
+  "name": "302-frameworks-spring-boot-rest",
+  "description": "Spring Boot REST API design guidance (status codes, DTOs, validation, idempotency keys, ETag/If-Match concurrency, Problem Details, OpenAPI) from jabrena/plinth",
+  "version": "1.0.0",
+  "author": { "name": "Juan Antonio Breña Moral (Plinth Toolkit); packaged by Rishabh Suri" },
+  "repository": "https://github.com/jabrena/plinth/tree/65e9d09da3abf0a6f1bea2ec2fe9c4d043661da4/skills/302-frameworks-spring-boot-rest",
+  "license": "Apache-2.0",
+  "keywords": ["java", "spring-boot", "rest", "idempotency", "etag"]
+}
