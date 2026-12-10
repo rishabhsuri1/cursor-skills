@@ -141,12 +141,6 @@
       "license": "MIT + Commons Clause"
     },
     {
-      "name": "k8s-agent-skills",
-      "source": "k8s-agent-skills",
-      "description": "56 Kubernetes, Helm, and cloud-native specialist skills",
-      "license": "MIT"
-    },
-    {
       "name": "302-frameworks-spring-boot-rest",
       "source": "team-custom/302-frameworks-spring-boot-rest",
       "description": "Spring Boot REST API design: status codes, DTOs, validation, idempotency keys (409), ETag/If-Match concurrency (412), Problem Details and contract-first OpenAPI",
