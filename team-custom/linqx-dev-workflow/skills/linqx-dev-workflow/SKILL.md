@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -27,7 +27,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
    - **Task or Bug**: find its parent User Story, show it to the user and confirm that's the story being worked. The story's design and acceptance criteria govern the task.
    - No parent story, or another type (Feature, Epic, Issue): tell the user and ask how to proceed.
 1.3. Check the state. If it is **Closed, Removed or Done**, flag it and stop until the user confirms work should go ahead. Note if it's unassigned or assigned to someone else.
-1.4. Read the title, description and acceptance criteria (for a task or bug, also the parent story's). If there are no acceptance criteria, record that as an open question for Phase 3.
+1.4. Read the title, description and acceptance criteria (for a task or bug, also the parent story's). If acceptance criteria are missing or not testable, record that as an open question for Phase 3, to be asked of the work item's author.
 1.5. Output: ID, type, state, assignee, title, parent story, and a 2–3 line summary of what's being asked.
 
 ## Phase 2: ADO context gathering
@@ -52,6 +52,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
    - **Design exists** (linked doc, description section, attachment, or the parent story's design, which a task or bug inherits): use the skill to review it against the actual codebase and close the gaps.
    - **No design**: use the skill to create one.
 4.2. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO is an ADO write: hand it to the user or ask first.
+4.3. **Gate:** no code, scaffolding, migrations or branches until a signed-off design exists **and** the acceptance criteria are clear. If the design and acceptance criteria conflict, resolve it with the author through Phase 3 first. Exceptions only with the tech lead's (Rishabh Suri) approval for that item.
 
 ## Phase 5: Implementation
 5.1. For branching, follow the **linqx-branching-strategy** skill.
@@ -62,12 +63,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 5.6. Keep each change minimal. If the design turns out wrong or incomplete, stop, revise the design via Phase 4 and get sign-off again before continuing.
 
 ## Phase 6: Self-check before check-in
-Same checks as the team rule `linqx-dev-self-check`. Report each as pass or fail.
-6.1. **Code leanness review**: no dead code, commented-out blocks, debug logging, unused imports or variables, or speculative abstractions. Follows existing patterns. The diff holds only what the work item needs.
-6.2. **Sanity tests run locally**: exercise the change end to end (the happy path plus at least one edge or failure case from the acceptance criteria). Run the existing automated tests for the touched area, and add or update tests where the repo already has them. Record the steps, data and result.
-6.3. **Impact on other modules**: list the shared services, DTOs and contracts, DB scripts, config, MCP servers and anything that imports changed code. For each one, say how it was checked or why it isn't affected.
-6.4. Fix every failure before check-in. If one can't be fixed now, stop and raise it with the tech lead (Rishabh Suri).
-6.5. **Output a short self-check summary**: Leanness (pass/fail, notes), Sanity tests (what was run and the result), Impact (areas and how each was checked).
+6.1. Before check-in, follow the **linqx-dev-self-check** skill.
 
 ## Phase 7: Check-in
 7.1. Check the repo's `git log` for its commit message convention, and reference the work item the same way (for example `AB#<id>`, which links the commit in ADO).
