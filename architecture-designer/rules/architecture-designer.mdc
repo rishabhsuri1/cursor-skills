@@ -1,0 +1,6 @@
+---
+description: "Apply when designing or reviewing high-level system architecture, choosing architectural patterns or technologies, or planning for scale in frac-pro-ops or chat-ai; apply the architecture-designer skill."
+alwaysApply: false
+---
+Load the **architecture-designer** skill (`skills/architecture-designer/SKILL.md` in this plugin) and follow it.
+Do not restate or improvise its content here; the skill is the single source of truth.

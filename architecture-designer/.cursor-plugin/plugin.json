@@ -1,0 +1,16 @@
+{
+  "name": "architecture-designer",
+  "description": "High-level system architecture design and review: architecture patterns, technology trade-offs, ADRs, NFRs, database selection and scalability planning, from jeffallan/claude-skills",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jeff Allan; packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/jeffallan/claude-skills/tree/14dd6441ddd9f9931c961c42806c00509a8bf1b0/plugin/skills/architecture-designer",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "system-design",
+    "adr",
+    "scalability"
+  ]
+}

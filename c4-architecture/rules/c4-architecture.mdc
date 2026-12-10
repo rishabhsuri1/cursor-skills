@@ -1,0 +1,6 @@
+---
+description: "Apply when creating C4 or architecture diagrams or documenting system architecture visually; apply the c4-architecture skill."
+alwaysApply: false
+---
+Load the **c4-architecture** skill (`skills/c4-architecture/SKILL.md` in this plugin) and follow it.
+Do not restate or improvise its content here; the skill is the single source of truth.

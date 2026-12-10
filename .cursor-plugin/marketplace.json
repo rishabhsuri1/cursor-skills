@@ -45,6 +45,18 @@
       "license": "MIT"
     },
     {
+      "name": "architecture-designer",
+      "source": "architecture-designer",
+      "description": "High-level system architecture design and review: architecture patterns, technology trade-offs, ADRs, NFRs, database selection and scalability planning, from jeffallan/claude-skills",
+      "license": "MIT"
+    },
+    {
+      "name": "c4-architecture",
+      "source": "c4-architecture",
+      "description": "C4 model architecture documentation with Mermaid diagrams (context, container, component, deployment), from softaworks/agent-toolkit",
+      "license": "MIT"
+    },
+    {
       "name": "fastapi",
       "source": "fastapi",
       "description": "FastAPI best practices: path operations, Pydantic models, dependencies, responses and streaming",

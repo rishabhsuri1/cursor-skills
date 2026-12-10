@@ -22,6 +22,14 @@ microservices-patterns is from wshobson/agents:
 https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/plugins/backend-development/skills/microservices-patterns
 Copyright (c) 2024 Seth Hobson. Licensed under the MIT License; see microservices-patterns/LICENSE.
 
+architecture-designer is from jeffallan/claude-skills:
+https://github.com/jeffallan/claude-skills/tree/14dd6441ddd9f9931c961c42806c00509a8bf1b0/plugin/skills/architecture-designer
+Copyright (c) 2025 (the upstream LICENSE names no holder; maintained by Jeff Allan, github.com/jeffallan). Licensed under the MIT License; see architecture-designer/LICENSE. Redistributed unmodified.
+
+c4-architecture is from softaworks/agent-toolkit:
+https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/c4-architecture
+Copyright (c) 2026 Leonardo Flores. Licensed under the MIT License; see c4-architecture/LICENSE. Redistributed unmodified.
+
 fastapi is from fastapi/fastapi:
 https://github.com/fastapi/fastapi/tree/91a970723a78d4d7fc0ec91f67a143c5eb61a616/fastapi/.agents/skills/fastapi
 Copyright (c) 2018 Sebastián Ramírez. Licensed under MIT; see fastapi/LICENSE. Redistributed unmodified.

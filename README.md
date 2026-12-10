@@ -10,6 +10,8 @@ Agent skills for Cursor.
 | [technical-design-doc-creator](technical-design-doc-creator/skills/technical-design-doc-creator/SKILL.md) | tech-leads-club/agent-skills | MIT (code) + CC BY 4.0 (SKILL.md) |
 | [playwright-best-practices](playwright-best-practices/skills/playwright-best-practices/SKILL.md) | currents-dev/playwright-best-practices-skill | MIT |
 | [microservices-patterns](microservices-patterns/skills/microservices-patterns/SKILL.md) | wshobson/agents | MIT |
+| [architecture-designer](architecture-designer/skills/architecture-designer/SKILL.md) | jeffallan/claude-skills | MIT |
+| [c4-architecture](c4-architecture/skills/c4-architecture/SKILL.md) | softaworks/agent-toolkit | MIT |
 | [fastapi](fastapi/skills/fastapi/SKILL.md) | fastapi/fastapi | MIT |
 | [langchain-build-agent](langchain-build-agent/skills/langchain-build-agent/SKILL.md) | langchain-ai/langchain-skills | MIT |
 | [mcp-builder](mcp-builder/skills/mcp-builder/SKILL.md) | anthropics/skills | Apache-2.0 |

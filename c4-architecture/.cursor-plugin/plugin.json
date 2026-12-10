@@ -1,0 +1,16 @@
+{
+  "name": "c4-architecture",
+  "description": "C4 model architecture documentation with Mermaid diagrams (context, container, component, deployment), from softaworks/agent-toolkit",
+  "version": "1.0.0",
+  "author": {
+    "name": "Leonardo Flores (softaworks); packaged by Rishabh Suri"
+  },
+  "repository": "https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/c4-architecture",
+  "license": "MIT",
+  "keywords": [
+    "c4",
+    "architecture",
+    "diagrams",
+    "mermaid"
+  ]
+}
