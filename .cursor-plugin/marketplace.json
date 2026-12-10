@@ -205,6 +205,12 @@
       "source": "team-custom/linqx-start-development",
       "description": "LINQX team rule (always on): before development on a new feature or work item in frac-pro-ops or chat-ai, pull latest from the correct base branch and cut a feature branch (details in linqx-branching-strategy section 0)",
       "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-ui-spec-first",
+      "source": "team-custom/linqx-ui-spec-first",
+      "description": "LINQX team skill + rule (always on): before any mockup, component or UI code, write a plain-text UI spec (real component fields, loading/empty/error states, Color Admin / Bootstrap 4 layout rules) and wait for the developer's explicit approval",
+      "license": "UNLICENSED"
     }
   ]
 }

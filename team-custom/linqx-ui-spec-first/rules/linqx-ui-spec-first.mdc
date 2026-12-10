@@ -1,0 +1,6 @@
+---
+description: "Before any visual or UI work (mockup, wireframe, screen, component, template or styling) in frac-pro-ops fracproop-ui or any other LINQX frontend, write a plain-text UI spec and get explicit approval first."
+alwaysApply: true
+---
+For any UI or visual work, load the **linqx-ui-spec-first** skill (`skills/linqx-ui-spec-first/SKILL.md` in this plugin) first and follow it: no mockup or UI code until the developer approves the plain-text spec.
+Do not restate or improvise its content here; the skill is the single source of truth.

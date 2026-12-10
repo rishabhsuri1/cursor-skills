@@ -1,0 +1,8 @@
+{
+  "name": "linqx-ui-spec-first",
+  "description": "LINQX team skill + rule (always on): before any mockup, component or UI code, write a plain-text UI spec (real component fields, loading/empty/error states, Color Admin / Bootstrap 4 layout rules) and wait for the developer's explicit approval",
+  "version": "1.0.0",
+  "author": { "name": "Rishabh Suri" },
+  "license": "UNLICENSED",
+  "keywords": ["angular", "ui", "spec", "gate", "mockup", "color-admin", "bootstrap", "linqx"]
+}
