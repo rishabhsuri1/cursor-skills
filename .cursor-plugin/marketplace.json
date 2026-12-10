@@ -151,6 +151,12 @@
       "source": "team-custom/linqx-ops-offline-sync",
       "description": "LINQX team rule: one write path for offline queueing and direct API calls in the frac-pro-ops operations module (Angular 9.1), with idempotency keys and 409/412 conflict handling",
       "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-ux-designer",
+      "source": "team-custom/linqx-ux-designer",
+      "description": "LINQX team UX/UI designer rule for frac-pro-ops fracproop-ui (Angular 9.1): every screen, component, layout and style comes from the Sean Color Admin theme pack, with no visual deviations without team approval",
+      "license": "UNLICENSED"
     }
   ]
 }

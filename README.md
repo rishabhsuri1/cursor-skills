@@ -36,3 +36,4 @@ Plugins the team writes or curates itself live under [`team-custom/`](team-custo
 |---|---|---|---|
 | [302-frameworks-spring-boot-rest](team-custom/302-frameworks-spring-boot-rest/skills/302-frameworks-spring-boot-rest/SKILL.md) | Skill + rule | jabrena/plinth | Apache-2.0 |
 | [linqx-ops-offline-sync](team-custom/linqx-ops-offline-sync/rules/linqx-ops-offline-sync.mdc) | Rule (Apply Intelligently) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-ux-designer](team-custom/linqx-ux-designer/rules/linqx-ux-designer.mdc) | Rule (Apply Intelligently, globs on all fracproop-ui UI files) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
