@@ -1,0 +1,5 @@
+---
+description: "Apply when a technical design, design doc, TDD, technical spec, architecture document, RFC or design proposal is needed, including reviewing an existing design against the codebase or designing a work item before implementation."
+alwaysApply: false
+---
+When a technical design is needed, read and follow the technical-design-doc-creator skill (its SKILL.md) to create or review the design document. Don't use it for READMEs, API docs or general documentation.

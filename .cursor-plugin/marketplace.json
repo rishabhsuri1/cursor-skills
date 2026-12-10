@@ -27,6 +27,12 @@
       "license": "CC-BY-4.0"
     },
     {
+      "name": "technical-design-doc-creator",
+      "source": "technical-design-doc-creator",
+      "description": "Creates Technical Design Documents (TDDs) with mandatory, critical and suggested sections through interactive discovery: context, problem, scope, technical solution, risks, implementation plan, testing, rollback and more.",
+      "license": "MIT AND CC-BY-4.0"
+    },
+    {
       "name": "playwright-best-practices",
       "source": "playwright-best-practices",
       "description": "Playwright testing best practices: E2E, component, API, visual, accessibility, CI/CD, flaky-test debugging",

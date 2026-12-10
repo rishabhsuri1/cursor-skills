@@ -10,6 +10,10 @@ tlc-spec-driven is by Felipe Rodrigues (github.com/felipfr), Tech Leads Club:
 https://github.com/tech-leads-club/agent-skills/tree/dfcc75e2e0da06c9696be0a515ebb143c78db598/packages/skills-catalog/skills/(development)/tlc-spec-driven
 Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); see tlc-spec-driven/LICENSE. Redistributed unmodified. Requires Python 3 for its gate scripts.
 
+technical-design-doc-creator is by Tech Leads Club:
+https://github.com/tech-leads-club/agent-skills/tree/dfcc75e2e0da06c9696be0a515ebb143c78db598/packages/skills-catalog/skills/(creation)/create-technical-design-doc
+Copyright (c) 2026 Tech Leads Club. Code licensed under the MIT License; SKILL.md content licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); see technical-design-doc-creator/LICENSE. Redistributed unmodified.
+
 playwright-best-practices is from currents-dev/playwright-best-practices-skill:
 https://github.com/currents-dev/playwright-best-practices-skill/tree/0b75b5835a87de1fdd202ba965f3bc5a27738fdf
 Copyright (c) 2026 Currents Software Inc. Licensed under the MIT License; see playwright-best-practices/LICENSE.
