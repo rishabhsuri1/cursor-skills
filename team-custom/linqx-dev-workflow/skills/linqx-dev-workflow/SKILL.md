@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -48,20 +48,10 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 3.5. Don't design or build anything that depends on an unanswered question. Work that doesn't depend on it may continue; say clearly what is blocked.
 
 ## Phase 4: Technical design
-Design tool: **technical-design-doc-creator**
-- skills.sh: https://www.skills.sh/tech-leads-club/agent-skills/technical-design-doc-creator
-- Source: github.com/tech-leads-club/agent-skills (code MIT; SKILL.md content CC-BY-4.0)
-- Install: `npx skills add https://github.com/tech-leads-club/agent-skills --skill technical-design-doc-creator`
-- If it isn't installed, tell the user to install it with the command above and stop. Don't improvise a substitute design format.
-
-4.1. Check for an existing design: a linked doc or wiki page, a design section in the description, an attachment, or the parent story's design. **A task or bug inherits its parent story's design.**
-4.2. **If a design exists**:
-   - Read it with technical-design-doc-creator.
-   - Review it against the actual codebase: do the referenced components, services, endpoints, DTOs, tables and configs exist and match? Is it consistent with current patterns?
-   - Flag the gaps (missing pieces, outdated assumptions, unhandled acceptance criteria, edge cases, impact) and extend the design with the skill to cover them.
-4.3. **If no design exists**: invoke technical-design-doc-creator with the work item context (the story, its acceptance criteria, the Phase 2 context summary and the Phase 3 answers) and produce the design doc. Cover at least the approach, the components and files touched per repo, API and data contract changes, risks, and the test approach.
-4.4. Map every acceptance criterion to a part of the design.
-4.5. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO counts as an ADO write: hand it to the user to attach, or ask before doing it.
+4.1. Invoke the **technical-design-doc-creator** skill (predefined plugin in this marketplace; skills.sh: https://www.skills.sh/tech-leads-club/agent-skills/technical-design-doc-creator; install if missing: `npx skills add https://github.com/tech-leads-club/agent-skills --skill technical-design-doc-creator`). Feed it the work item, acceptance criteria and the Phase 2–3 context.
+   - **Design exists** (linked doc, description section, attachment, or the parent story's design, which a task or bug inherits): use the skill to review it against the actual codebase and close the gaps.
+   - **No design**: use the skill to create one.
+4.2. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO is an ADO write: hand it to the user or ask first.
 
 ## Phase 5: Implementation
 5.1. Create or check out a feature branch for the work item, following the repo's existing branch naming.
@@ -69,7 +59,7 @@ Design tool: **technical-design-doc-creator**
 5.3. Break the work into **small, lean commits**, each one a coherent step that builds.
 5.4. Follow the existing patterns in the module you touch (structure, naming, services, error handling, styling). Reuse existing helpers before adding new ones.
 5.5. Stack skills and rules apply automatically by file globs and descriptions: Angular 9, Java / Spring Boot, FastAPI, linqx-ux-designer, linqx-ops-offline-sync and others. Follow them; this skill doesn't restate them.
-5.6. Keep each change minimal. If the design turns out wrong or incomplete, stop, update the design (Phase 4) and get sign-off again before continuing.
+5.6. Keep each change minimal. If the design turns out wrong or incomplete, stop, revise the design via Phase 4 and get sign-off again before continuing.
 
 ## Phase 6: Self-check before check-in
 Same checks as the team rule `linqx-dev-self-check`. Report each as pass or fail.
