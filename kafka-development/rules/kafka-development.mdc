@@ -1,0 +1,6 @@
+---
+description: Kafka development conventions; apply the kafka-development skill
+globs: "**/*Kafka*.java, **/*kafka*.py, **/*kafka*.ts, **/*kafka*.js, **/*kafka*.yml, **/*kafka*.yaml"
+alwaysApply: false
+---
+When building Kafka producers, consumers, streams, or event-driven pipelines, read and follow the kafka-development skill before writing code.

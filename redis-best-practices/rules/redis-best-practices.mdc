@@ -1,0 +1,6 @@
+---
+description: Redis conventions; apply the redis-best-practices skill
+globs: "**/*Redis*.java, **/*redis*.py, **/*redis*.ts, **/*redis*.js, **/*redis*.yml, **/*redis*.yaml"
+alwaysApply: false
+---
+When designing or editing Redis keys, data structures, caching, persistence, or connection configuration, read and follow the redis-best-practices skill before writing code.

@@ -4,7 +4,7 @@
     "name": "Rishabh Suri"
   },
   "metadata": {
-    "description": "Team skills for Cursor: Angular, Java/Spring Boot, Python/FastAPI, AI agents, MCP, MongoDB, Qdrant, Docker, Kubernetes, Terraform, Azure Pipelines and testing",
+    "description": "Team skills for Cursor: Angular, Spring Boot, Spring Security, Kafka, Redis, Python/FastAPI, AI agents, MCP, MongoDB, Qdrant, Docker, Kubernetes, cloud-native tooling, Terraform, Azure Pipelines, logging, testing and Git commits",
     "version": "1.0.0"
   },
   "plugins": [
@@ -97,6 +97,54 @@
       "source": "qdrant-search-quality",
       "description": "Diagnose and improve Qdrant search relevance: embeddings, hybrid search, fusion, reranking and retrieval evaluation (official Qdrant skill)",
       "license": "Apache-2.0"
+    },
+    {
+      "name": "git-commit",
+      "source": "git-commit",
+      "description": "Conventional Commit messages, diff analysis, and a safe Git commit workflow",
+      "license": "MIT"
+    },
+    {
+      "name": "spring-security-jwt",
+      "source": "spring-security-jwt",
+      "description": "Spring Security JWT authentication and authorization patterns",
+      "license": "MIT"
+    },
+    {
+      "name": "event-driven-messaging",
+      "source": "event-driven-messaging",
+      "description": "Spring Boot event contracts, outbox, idempotency, retry, and dead-letter patterns",
+      "license": "MIT"
+    },
+    {
+      "name": "kafka-development",
+      "source": "kafka-development",
+      "description": "Kafka producer/consumer, topic, partitioning, reliability, and operations practices",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "redis-best-practices",
+      "source": "redis-best-practices",
+      "description": "Redis data structures, caching, key design, persistence, and operations guidance",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "logging-best-practices",
+      "source": "logging-best-practices",
+      "description": "Structured logging, privacy, context propagation, and operational logging",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "senior-devops",
+      "source": "senior-devops",
+      "description": "CI/CD, containers, Kubernetes, Terraform, and deployment workflows",
+      "license": "MIT + Commons Clause"
+    },
+    {
+      "name": "k8s-agent-skills",
+      "source": "k8s-agent-skills",
+      "description": "56 Kubernetes, Helm, and cloud-native specialist skills",
+      "license": "MIT"
     }
   ]
 }

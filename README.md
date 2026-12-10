@@ -19,3 +19,11 @@ Agent skills for Cursor.
 | [azure-pipelines-generator](azure-pipelines-generator/skills/azure-pipelines-generator/SKILL.md) | akin-ozer/cc-devops-skills | Apache-2.0 |
 | [python-testing-patterns](python-testing-patterns/skills/python-testing-patterns/SKILL.md) | wshobson/agents | MIT |
 | [qdrant-search-quality](qdrant-search-quality/skills/qdrant-search-quality/SKILL.md) | qdrant/skills | Apache-2.0 |
+| [git-commit](git-commit/skills/git-commit/SKILL.md) | github/awesome-copilot | MIT |
+| [spring-security-jwt](spring-security-jwt/skills/spring-security-jwt/SKILL.md) | rrezartprebreza/spring-boot-skills | MIT |
+| [event-driven-messaging](event-driven-messaging/skills/event-driven-messaging/SKILL.md) | rrezartprebreza/spring-boot-skills | MIT |
+| [kafka-development](kafka-development/skills/kafka-development/SKILL.md) | mindrally/skills | Apache-2.0 |
+| [redis-best-practices](redis-best-practices/skills/redis-best-practices/SKILL.md) | mindrally/skills | Apache-2.0 |
+| [logging-best-practices](logging-best-practices/skills/logging-best-practices/SKILL.md) | mindrally/skills | Apache-2.0 |
+| [senior-devops](senior-devops/skills/senior-devops/SKILL.md) | borghei/claude-skills | MIT + Commons Clause |
+| [k8s-agent-skills (56 skills)](k8s-agent-skills/skills/) | kubexa-technologies/k8s-agent-skills | MIT |

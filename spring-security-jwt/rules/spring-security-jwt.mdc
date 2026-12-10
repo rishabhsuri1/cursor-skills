@@ -1,0 +1,6 @@
+---
+description: Spring Security JWT conventions; apply the spring-security-jwt skill
+globs: "**/SecurityConfig.java, **/security/**/*.java, **/auth/**/*.java, **/application*.yml, **/application*.yaml, **/pom.xml, **/build.gradle, **/build.gradle.kts"
+alwaysApply: false
+---
+When creating or editing Spring Security JWT authentication code or its dependencies/configuration, check the Spring Boot version and read the spring-security-jwt skill and its templates/examples before writing code.

@@ -1,0 +1,6 @@
+---
+description: Logging conventions; apply the logging-best-practices skill
+globs: "**/logback*.xml, **/log4j*.xml, **/logging*.properties, **/logging*.yml, **/logging*.yaml, **/*Logger*.java, **/*logger*.py"
+alwaysApply: false
+---
+When creating or editing application logging configuration or logger usage, read and follow the logging-best-practices skill before writing code.

@@ -1,0 +1,9 @@
+{
+  "name": "logging-best-practices",
+  "description": "Structured logging, privacy, context propagation, and operational logging guidance from mindrally/skills",
+  "version": "1.0.0",
+  "author": { "name": "Mindrally; packaged by Rishabh Suri" },
+  "repository": "https://github.com/mindrally/skills/tree/7682ca77710e0971eab4e0ae5dddfa281aea0ba5/logging-best-practices",
+  "license": "Apache-2.0",
+  "keywords": ["logging", "observability", "privacy"]
+}

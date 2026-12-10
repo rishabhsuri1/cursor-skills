@@ -1,0 +1,9 @@
+{
+  "name": "senior-devops",
+  "description": "CI/CD, containers, Kubernetes, Terraform, and deployment guidance from borghei/claude-skills",
+  "version": "1.0.0",
+  "author": { "name": "Amin Borghei; packaged by Rishabh Suri" },
+  "repository": "https://github.com/borghei/claude-skills/tree/8af464db1719d78007b18bb60079f805ab857739/engineering/senior-devops",
+  "license": "MIT + Commons Clause",
+  "keywords": ["devops", "ci-cd", "terraform", "kubernetes", "docker"]
+}

@@ -57,3 +57,23 @@ Copyright (c) 2024 Seth Hobson. Licensed under MIT; see python-testing-patterns/
 qdrant-search-quality is from qdrant/skills:
 https://github.com/qdrant/skills/tree/256352348c5865de14a0763e3a62aeafa94565ec/skills/qdrant-search-quality
 Copyright 2026 Qdrant Solutions GmbH. Licensed under Apache-2.0; see qdrant-search-quality/LICENSE. Redistributed unmodified.
+
+git-commit is from github/awesome-copilot:
+https://github.com/github/awesome-copilot/tree/a8940549dcf7258a2cdaa0b7fc9a9ac7fceec466/skills/git-commit
+Copyright GitHub, Inc. Licensed under MIT; see git-commit/LICENSE. The skill is redistributed unmodified.
+
+spring-security-jwt and event-driven-messaging are from rrezartprebreza/spring-boot-skills:
+https://github.com/rrezartprebreza/spring-boot-skills/tree/b90c3dbd9699c0d0bfb81660c857ef58262168e6/skills/spring-boot-3
+Copyright Rrezart Prebreza. Licensed under MIT; see the LICENSE files in the respective plugin directories.
+
+kafka-development, redis-best-practices, and logging-best-practices are from mindrally/skills:
+https://github.com/mindrally/skills/tree/7682ca77710e0971eab4e0ae5dddfa281aea0ba5
+Copyright Mindrally. Licensed under Apache-2.0; see the LICENSE files in the respective plugin directories. Redistributed unmodified.
+
+senior-devops is from borghei/claude-skills:
+https://github.com/borghei/claude-skills/tree/8af464db1719d78007b18bb60079f805ab857739/engineering/senior-devops
+Copyright Amin Borghei. Licensed under MIT with the Commons Clause; see senior-devops/LICENSE. Redistribution must retain both the MIT notice and Commons Clause.
+
+k8s-agent-skills is from kubexa-technologies/k8s-agent-skills:
+https://github.com/kubexa-technologies/k8s-agent-skills/tree/ae057f7a9b81035438d0a776cbf76f156831a10c
+Copyright Kubexa Technologies. Licensed under MIT; see k8s-agent-skills/LICENSE. The 56 skills listed by skills.sh are redistributed unmodified.

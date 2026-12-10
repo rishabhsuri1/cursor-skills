@@ -1,0 +1,6 @@
+---
+description: DevOps workflow conventions; apply the senior-devops skill
+globs: "**/Dockerfile*, **/*.tf, **/*.tfvars, **/Jenkinsfile, **/.github/workflows/**/*.yml, **/.gitlab-ci.yml, **/azure-pipelines*.yml, **/.circleci/config.yml"
+alwaysApply: false
+---
+When planning or editing CI/CD, container, Terraform, or deployment files, read and follow the senior-devops skill and its relevant references before writing code. Get explicit user approval before executing production deployments or destructive infrastructure operations.

@@ -1,0 +1,6 @@
+---
+description: Spring event-driven messaging conventions; apply the event-driven-messaging skill
+globs: "**/*Listener.java, **/*Consumer.java, **/*Producer.java, **/*Event*.java, **/application*.yml, **/application*.yaml, **/pom.xml, **/build.gradle, **/build.gradle.kts"
+alwaysApply: false
+---
+When creating or editing Spring messaging producers, consumers, event contracts, or broker configuration, check the Spring Boot version and read the event-driven-messaging skill and its examples before writing code.

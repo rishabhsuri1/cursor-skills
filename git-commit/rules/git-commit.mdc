@@ -1,0 +1,6 @@
+---
+description: Git commit conventions; apply the git-commit skill
+globs: "**/CONTRIBUTING.md, **/.gitmessage, **/commitlint.config.*, **/.commitlintrc*"
+alwaysApply: false
+---
+When creating or editing commit guidelines or commit-message configuration, read and follow the git-commit skill (its SKILL.md) before writing code or messages.

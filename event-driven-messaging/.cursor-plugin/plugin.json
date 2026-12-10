@@ -1,0 +1,9 @@
+{
+  "name": "event-driven-messaging",
+  "description": "Spring Boot event contracts, outbox, idempotency, retries, and dead-letter guidance from rrezartprebreza/spring-boot-skills",
+  "version": "1.0.0",
+  "author": { "name": "Rrezart Prebreza; packaged by Rishabh Suri" },
+  "repository": "https://github.com/rrezartprebreza/spring-boot-skills/tree/b90c3dbd9699c0d0bfb81660c857ef58262168e6/skills/spring-boot-3/event-driven-messaging",
+  "license": "MIT",
+  "keywords": ["spring-boot", "kafka", "messaging", "event-driven"]
+}

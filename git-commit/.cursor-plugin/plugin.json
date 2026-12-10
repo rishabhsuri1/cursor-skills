@@ -1,0 +1,9 @@
+{
+  "name": "git-commit",
+  "description": "Conventional Commits guidance and safe Git commit workflow from github/awesome-copilot",
+  "version": "1.0.0",
+  "author": { "name": "GitHub (awesome-copilot contributors); packaged by Rishabh Suri" },
+  "repository": "https://github.com/github/awesome-copilot/tree/a8940549dcf7258a2cdaa0b7fc9a9ac7fceec466/skills/git-commit",
+  "license": "MIT",
+  "keywords": ["git", "commits", "conventional-commits"]
+}

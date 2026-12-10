@@ -1,0 +1,9 @@
+{
+  "name": "redis-best-practices",
+  "description": "Redis data structures, caching, performance, and operations guidance from mindrally/skills",
+  "version": "1.0.0",
+  "author": { "name": "Mindrally; packaged by Rishabh Suri" },
+  "repository": "https://github.com/mindrally/skills/tree/7682ca77710e0971eab4e0ae5dddfa281aea0ba5/redis-best-practices",
+  "license": "Apache-2.0",
+  "keywords": ["redis", "caching", "data-structures"]
+}
