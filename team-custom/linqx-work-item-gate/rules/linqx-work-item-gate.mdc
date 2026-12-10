@@ -1,0 +1,26 @@
+---
+description: "Apply whenever a developer starts, picks up, plans or implements work on an Azure DevOps work item (user story, task, bug or feature) for frac-pro-ops or chat-ai, e.g. 'start US 164772', 'work on task 165423', 'implement this story', or pastes a work item link or number. Gate: no implementation until the work item has a technical design and acceptance criteria."
+alwaysApply: false
+---
+# Work item gate: design and acceptance criteria before code (frac-pro-ops, chat-ai)
+
+## Gate check (do this first)
+Before writing or changing any code for a work item, confirm the work item itself contains both:
+1. **Technical design**: a technical design document, or a link to one (ADR, design page or attached doc), that covers the approach for this item.
+2. **Acceptance criteria**: explicit, testable acceptance criteria in the work item (the Acceptance Criteria field or a clearly labelled section).
+
+Read the work item (ADO number or link) to check. Don't assume, and don't rely on chat or memory for either one.
+
+## If either is missing
+- Do NOT start implementation: no code, scaffolding, migrations or branches for that item.
+- Tell the developer exactly which part is missing (design, acceptance criteria, or both).
+- Draft a short request to the work item's author (or whoever created or assigned it) asking for the missing part, and let the developer send it. Don't post to ADO or message anyone yourself.
+- Allowed meanwhile: reading code, answering questions and helping draft the design or acceptance criteria for the author to review.
+
+## When both are present
+- Restate the acceptance criteria as the done checklist, and follow the technical design.
+- If the design and the acceptance criteria conflict, or the design doesn't cover something the criteria need, stop and raise it with the author before continuing.
+
+## Scope
+- Applies to all work items for frac-pro-ops and chat-ai, whether user stories, tasks, bugs or features. A task inherits design and acceptance criteria from its parent user story when the story has them; check the parent before flagging a task.
+- Exceptions only with explicit approval from the tech lead (Rishabh Suri) for that item.

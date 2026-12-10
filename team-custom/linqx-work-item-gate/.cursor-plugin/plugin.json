@@ -1,0 +1,8 @@
+{
+  "name": "linqx-work-item-gate",
+  "description": "LINQX team rule: no implementation on a frac-pro-ops or chat-ai work item until it has a technical design and acceptance criteria",
+  "version": "1.0.0",
+  "author": { "name": "Rishabh Suri" },
+  "license": "UNLICENSED",
+  "keywords": ["azure-devops", "work-item", "design", "acceptance-criteria", "linqx"]
+}
