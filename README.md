@@ -36,10 +36,10 @@ Plugins the team writes or curates itself live under [`team-custom/`](team-custo
 | Plugin | Type | Source | License |
 |---|---|---|---|
 | [302-frameworks-spring-boot-rest](team-custom/302-frameworks-spring-boot-rest/skills/302-frameworks-spring-boot-rest/SKILL.md) | Skill + rule | jabrena/plinth | Apache-2.0 |
-| [linqx-ops-offline-sync](team-custom/linqx-ops-offline-sync/skills/linqx-ops-offline-sync/SKILL.md) | Skill + rule (Apply Intelligently rule invokes the skill) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
-| [linqx-ux-designer](team-custom/linqx-ux-designer/skills/linqx-ux-designer/SKILL.md) | Skill + rule (Apply Intelligently rule invokes the skill) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-ops-offline-sync](team-custom/linqx-ops-offline-sync/skills/linqx-ops-offline-sync/SKILL.md) | Skill + rule (rule attaches by file globs and invokes the skill) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-ux-designer](team-custom/linqx-ux-designer/skills/linqx-ux-designer/SKILL.md) | Skill + rule (rule attaches by file globs and invokes the skill) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-work-item-gate](team-custom/linqx-work-item-gate/rules/linqx-work-item-gate.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-dev-self-check](team-custom/linqx-dev-self-check/rules/linqx-dev-self-check.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
-| [linqx-dev-workflow](team-custom/linqx-dev-workflow/skills/linqx-dev-workflow/SKILL.md) | Skill + rule (dev workflow: intake → ADO context → questions → design via technical-design-doc-creator → implement → self-check → check-in) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-dev-workflow](team-custom/linqx-dev-workflow/skills/linqx-dev-workflow/SKILL.md) | Skill + rule (Apply Intelligently rule invokes the skill on work item start: intake → ADO context → questions → design via technical-design-doc-creator → implement → self-check → check-in) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-branching-strategy](team-custom/linqx-branching-strategy/skills/linqx-branching-strategy/SKILL.md) | Skill + rule (Apply Intelligently rule invokes the skill on branching, merges, promotion and PRs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-prompt-writing](team-custom/linqx-prompt-writing/skills/linqx-prompt-writing/SKILL.md) | Skill + rule (Apply Intelligently rule invokes the skill when a developer writes a task / AI agent prompt) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |

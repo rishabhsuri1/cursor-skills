@@ -1,7 +1,7 @@
 {
   "name": "linqx-branching-strategy",
   "description": "LINQX team skill + rule: branching, merge and PR promotion strategy for frac-pro-ops (feature from unified_production, merge into release_qa / release_uat / release_preprod, PR to unified_qa / unified_uat / unified_preprod) and the chat-ai branch note",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": { "name": "Rishabh Suri" },
   "license": "UNLICENSED",
   "keywords": ["azure-devops", "git", "branching", "merge", "pull-request", "release", "linqx"]

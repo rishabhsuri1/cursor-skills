@@ -4,12 +4,12 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
 
-**Guardrails:** no ADO writes beyond what the user confirms (such as the Phase 3 "Needs clarification" comment); never force-push; never create, change or delete ADO service hooks.
+**Guardrails:** no ADO writes beyond what the user confirms (such as the Phase 3 "Needs clarification" comment); never create, change or delete ADO service hooks.
 
 ## Scope
 - **frac-pro-ops**: `fracproop-ui` (Angular 9.1 NgModule, Bootstrap 4.4 / Color Admin v4.6) and the Java 21 / Spring Boot microservices.

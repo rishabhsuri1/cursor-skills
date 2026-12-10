@@ -4,7 +4,7 @@ description: "LINQX frac-pro-ops fracproop-ui (Angular 9.1) operations module: o
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.1.0
+  version: 1.1.1
 ---
 # Operations module: one write path for offline and direct API (Angular 9.1)
 

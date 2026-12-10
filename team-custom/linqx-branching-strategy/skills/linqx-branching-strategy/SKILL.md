@@ -4,7 +4,7 @@ description: "LINQX branching, merge and pull request strategy for frac-pro-ops 
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # LINQX branching strategy (frac-pro-ops, chat-ai)
@@ -48,7 +48,7 @@ metadata:
 
 ## 6. Pull requests
 6.1. PRs go only from `release_*` to its matching `unified_*` branch (`release_qa` → `unified_qa`, `release_uat` → `unified_uat`, `release_preprod` → `unified_preprod`).
-6.2. Title and commits reference the work item using the repo's existing convention (check `git log`, e.g. `AB#<id>`).
+6.2. The PR title references the work item using the repo's existing convention (check `git log`, e.g. `AB#<id>`).
 6.3. Description: summary of the change, linked work item, test notes and the developer self-check / impact summary.
 6.4. Show the PR title, source, target and description to the user and create it only after they confirm. Don't approve, complete or merge PRs into `unified_*` yourself.
 
