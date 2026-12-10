@@ -4,7 +4,7 @@ description: "How to write effective Cursor agent prompts for LINQX work in frac
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.1.0
+  version: 1.2.0
 ---
 # Writing effective Cursor prompts (LINQX)
 
@@ -55,6 +55,7 @@ Strong: "Context: frac-pro-ops, fracproop-ui, operations module, offline path. F
 - [ ] Files and one example pattern attached
 - [ ] Work item and acceptance criteria included
 - [ ] One outcome with a done condition
+- [ ] For UI work (optional): is it one screen or multiple sections/pages (list, detail, dashboard), and is the layout confirmed?
 - [ ] Lean, pattern and version constraints stated
 - [ ] linqx-ops-offline-sync skill named if touching operations, offline or direct-API code
 - [ ] Output format, tests and impact note requested

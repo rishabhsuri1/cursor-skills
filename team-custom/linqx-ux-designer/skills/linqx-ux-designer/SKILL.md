@@ -4,7 +4,7 @@ description: "LINQX UX/UI designer for frac-pro-ops fracproop-ui (Angular 9.1): 
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.1.0
+  version: 1.2.0
 ---
 # LINQX UX designer: Sean Color Admin theme (frac-pro-ops fracproop-ui)
 
@@ -46,6 +46,14 @@ metadata:
 - Content goes in panels: `panel panel-inverse` (or `panel-default`/`primary`/`success`/`warning`/`danger`/`info`) with `panel-heading`, `panel-title`, `panel-heading-btn`, `panel-body` and optional `panel-footer`/`panel-toolbar`. Use `panel-expand`/`panel-loading` behaviour as the theme does.
 - Dashboards use the theme widgets: `widget-stats`, `widget-chart`, `widget-list` and `widget-todolist`. Tabs use `nav-tabs` + `tab-content`. Dialogs use the existing `modal` styling.
 - Grids use the Bootstrap 4 `row`/`col-*` layout. Keep the column rhythm and panel order of neighbouring screens.
+
+## Screen structure (dashboards and data-heavy screens)
+1. Before building a dashboard or data-heavy screen, propose its structure: the distinct sections or pages, what each one shows, and how the user moves between them. **Get the developer's confirmation before writing code.**
+2. One purpose per screen. Don't stack a list and its detail, or several unrelated blocks, onto one long page; put the detail on its own route (e.g. `/proposals/:id`), a side panel or a tab.
+3. No unbounded tables. Paginate (10–25 rows, server-side for large data) with working search and filters.
+4. Dashboard order: page header naming the selected item, then KPI cards, then status or stage views, then charts, then paged detail tables.
+5. Tables fit their container: no columns cut off, no raw IDs, long text truncated with a tooltip.
+6. Build it as a list component, a detail component and widget components, using theme panels, tabs and grid only; never one monolithic template.
 
 ## When the theme has no pattern
 - The closest existing theme pattern wins over custom design. Adapt a theme component before writing new CSS.
