@@ -4,7 +4,7 @@ description: "How to write effective Cursor agent prompts for LINQX work in frac
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.0.1
+  version: 1.1.0
 ---
 # Writing effective Cursor prompts (LINQX)
 

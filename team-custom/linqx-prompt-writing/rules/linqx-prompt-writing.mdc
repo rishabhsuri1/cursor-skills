@@ -1,6 +1,6 @@
 ---
-description: "Apply when a developer is composing or writing a prompt for a task or for an AI coding agent (Cursor agent) in frac-pro-ops or chat-ai, has just written one, or asks for help phrasing one."
-alwaysApply: false
+description: "Check every new task request in frac-pro-ops or chat-ai against the LINQX prompt checklist before writing code."
+alwaysApply: true
 ---
-Load the **linqx-prompt-writing** skill (`skills/linqx-prompt-writing/SKILL.md` in this plugin) and follow it. Check the prompt against its checklist and ask for anything missing before writing code.
-Do not restate or improvise its content here; the skill is the single source of truth.
+Before acting on a new task request in frac-pro-ops or chat-ai (e.g. "revamp this dashboard", "add a filter", "fix the export"), follow the **linqx-prompt-writing** skill: check the request for context, a done condition, constraints and expected output, and ask only for what's missing before writing code. Skip this for follow-ups within a task already scoped, or trivial one-line changes.
+The skill is the single source of truth; do not restate it here.

@@ -1,7 +1,7 @@
 {
   "name": "linqx-prompt-writing",
   "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": { "name": "Rishabh Suri" },
   "license": "UNLICENSED",
   "keywords": ["prompt", "cursor", "agent", "prompt-writing", "linqx"]
