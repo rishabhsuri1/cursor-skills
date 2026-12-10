@@ -1,0 +1,8 @@
+{
+  "name": "linqx-dev-self-check",
+  "description": "LINQX team rule: before check-in or moving a work item to QA, verify code leanness, run own sanity tests and document cross-module impact (frac-pro-ops, chat-ai)",
+  "version": "1.0.0",
+  "author": { "name": "Rishabh Suri" },
+  "license": "UNLICENSED",
+  "keywords": ["check-in", "pull-request", "qa", "self-review", "linqx"]
+}

@@ -163,6 +163,12 @@
       "source": "team-custom/linqx-work-item-gate",
       "description": "LINQX team rule: no implementation on a frac-pro-ops or chat-ai work item until it has a technical design and acceptance criteria",
       "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-dev-self-check",
+      "source": "team-custom/linqx-dev-self-check",
+      "description": "LINQX team rule: before check-in or moving a work item to QA, verify code leanness, run own sanity tests and document cross-module impact (frac-pro-ops, chat-ai)",
+      "license": "UNLICENSED"
     }
   ]
 }

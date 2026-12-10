@@ -38,3 +38,4 @@ Plugins the team writes or curates itself live under [`team-custom/`](team-custo
 | [linqx-ops-offline-sync](team-custom/linqx-ops-offline-sync/rules/linqx-ops-offline-sync.mdc) | Rule (Apply Intelligently) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-ux-designer](team-custom/linqx-ux-designer/rules/linqx-ux-designer.mdc) | Rule (Apply Intelligently, globs on all fracproop-ui UI files) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-work-item-gate](team-custom/linqx-work-item-gate/rules/linqx-work-item-gate.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-dev-self-check](team-custom/linqx-dev-self-check/rules/linqx-dev-self-check.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
