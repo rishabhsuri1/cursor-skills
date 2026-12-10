@@ -14,7 +14,6 @@ alwaysApply: false
 - Never mix direct API calls and offline-queue calls in one flow. Each user action takes exactly one path through the service.
 - Conflicts: treat server 409 (key already used, so the write already landed) as success-and-dequeue, and 412 (stale ETag/If-Match) as a conflict handled through the existing `chemical-sync-conflict.service.ts` pattern. Don't overwrite silently.
 - Angular 9.1 APIs only: NgModule components, RxJS 6 operators, `HttpClient`/`HttpHeaders`. No standalone components, signals, `inject()` or `@angular/pwa` APIs from newer versions.
-- UI: every frontend component, layout or styling change in frac-pro-ops follows the Sean Color Admin theme pack (https://seantheme.com/color-admin/admin/html/index.html); no deviations without explicit team approval.
 - Server side (idempotency keys, ETag/If-Match, 409/412 responses): follow the 302-frameworks-spring-boot-rest skill.
 
 ## Files this covers (fracproop-ui/src/)
