@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -21,6 +21,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 ---
 
 ## Phase 1: Work item intake
+1.0. Before anything else, follow the **linqx-start-development** rule (Phase 0, step 0.1): pull latest from the base branch and cut the feature branch (with the work item ID in its name if one was given); see section 0 of the **linqx-branching-strategy** skill.
 1.1. Get the ADO work item ID or link. If the user didn't give one, ask for it. **Do not proceed without it.**
 1.2. Fetch the work item (read-only) and check its type.
    - **User Story**: continue.
@@ -52,10 +53,10 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
    - **Design exists** (linked doc, description section, attachment, or the parent story's design, which a task or bug inherits): use the skill to review it against the actual codebase and close the gaps.
    - **No design**: use the skill to create one.
 4.2. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO is an ADO write: hand it to the user or ask first.
-4.3. **Gate:** no code, scaffolding, migrations or branches until a signed-off design exists **and** the acceptance criteria are clear. If the design and acceptance criteria conflict, resolve it with the author through Phase 3 first. Exceptions only with the tech lead's (Rishabh Suri) approval for that item.
+4.3. **Gate:** no code, scaffolding or migrations until a signed-off design exists **and** the acceptance criteria are clear (the feature branch from step 1.0 is the only exception). If the design and acceptance criteria conflict, resolve it with the author through Phase 3 first. Exceptions only with the tech lead's (Rishabh Suri) approval for that item.
 
 ## Phase 5: Implementation
-5.1. For branching, follow the **linqx-branching-strategy** skill.
+5.1. Work on the feature branch cut in step 1.0.
 5.2. Implement against the approved design and acceptance criteria only. Anything outside the work item goes back to the user as a new item; don't fold it in.
 5.3. Break the work into **small, lean commits**, each one a coherent step that builds.
 5.4. Follow the existing patterns in the module you touch (structure, naming, services, error handling, styling). Reuse existing helpers before adding new ones.

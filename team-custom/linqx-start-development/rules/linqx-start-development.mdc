@@ -1,0 +1,6 @@
+---
+description: "Before any development work on a new feature or work item in frac-pro-ops or chat-ai, pull latest from the base branch and cut a feature branch."
+alwaysApply: true
+---
+**Phase 0, step 0.1 (before any development on a new feature or work item):** pull the latest from the base branch, frac-pro-ops from `unified_production` (its production branch) and chat-ai from `xena-qa` (its QA branch; not `xena_qa_auth` or `subbu_xena-qa`), and cut a new feature branch from that pull. If the developer has mentioned a work item ID, name the branch `<work item ID>-<short-description>`; if not, name it `<short-description>` without an ID. Don't block on or ask for an ID for this step. Skip only if you're already on this task's feature branch.
+For the rest of the flow, follow the **linqx-branching-strategy** skill; do not restate it here.
