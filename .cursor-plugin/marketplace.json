@@ -169,6 +169,12 @@
       "source": "team-custom/linqx-dev-self-check",
       "description": "LINQX team rule: before check-in or moving a work item to QA, verify code leanness, run own sanity tests and document cross-module impact (frac-pro-ops, chat-ai)",
       "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-dev-workflow",
+      "source": "team-custom/linqx-dev-workflow",
+      "description": "LINQX team skill: end-to-end development workflow for a frac-pro-ops or chat-ai work item, from ADO intake, context and open questions through technical design (technical-design-doc-creator), implementation, self-check and check-in",
+      "license": "UNLICENSED"
     }
   ]
 }

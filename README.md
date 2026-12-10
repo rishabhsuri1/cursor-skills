@@ -39,3 +39,4 @@ Plugins the team writes or curates itself live under [`team-custom/`](team-custo
 | [linqx-ux-designer](team-custom/linqx-ux-designer/rules/linqx-ux-designer.mdc) | Rule (Apply Intelligently, globs on all fracproop-ui UI files) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-work-item-gate](team-custom/linqx-work-item-gate/rules/linqx-work-item-gate.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
 | [linqx-dev-self-check](team-custom/linqx-dev-self-check/rules/linqx-dev-self-check.mdc) | Rule (Apply Intelligently, no globs) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |
+| [linqx-dev-workflow](team-custom/linqx-dev-workflow/skills/linqx-dev-workflow/SKILL.md) | Skill (dev workflow: intake → ADO context → questions → design via technical-design-doc-creator → implement → self-check → check-in) | LINQX team (Rishabh Suri) | UNLICENSED (internal) |

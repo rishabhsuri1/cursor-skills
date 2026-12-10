@@ -1,0 +1,8 @@
+{
+  "name": "linqx-dev-workflow",
+  "description": "LINQX team skill: end-to-end development workflow for a frac-pro-ops or chat-ai work item, from ADO intake, context and open questions through technical design (technical-design-doc-creator), implementation, self-check and check-in",
+  "version": "1.0.0",
+  "author": { "name": "Rishabh Suri" },
+  "license": "UNLICENSED",
+  "keywords": ["azure-devops", "work-item", "workflow", "technical-design", "self-check", "linqx"]
+}
