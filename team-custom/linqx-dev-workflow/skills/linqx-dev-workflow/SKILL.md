@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -48,7 +48,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 3.5. Don't design or build anything that depends on an unanswered question. Work that doesn't depend on it may continue; say clearly what is blocked.
 
 ## Phase 4: Technical design
-4.1. Invoke the **technical-design-doc-creator** skill (predefined plugin in this marketplace; skills.sh: https://www.skills.sh/tech-leads-club/agent-skills/technical-design-doc-creator; install if missing: `npx skills add https://github.com/tech-leads-club/agent-skills --skill technical-design-doc-creator`). Feed it the work item, acceptance criteria and the Phase 2–3 context.
+4.1. Invoke the **technical-design-doc-creator** skill. Feed it the work item, acceptance criteria and the Phase 2–3 context.
    - **Design exists** (linked doc, description section, attachment, or the parent story's design, which a task or bug inherits): use the skill to review it against the actual codebase and close the gaps.
    - **No design**: use the skill to create one.
 4.2. **Get the user's explicit sign-off on the design before writing any code.** Saving the design to ADO is an ADO write: hand it to the user or ask first.

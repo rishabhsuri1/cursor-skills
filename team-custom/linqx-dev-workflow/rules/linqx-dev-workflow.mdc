@@ -1,0 +1,6 @@
+---
+description: "Apply when a developer starts work on an Azure DevOps work item (user story, task or bug) in frac-pro-ops or chat-ai, e.g. 'start work on US 164772', 'pick up work item', 'implement Task #', 'fix Bug #', 'let's work on AB#'."
+alwaysApply: false
+---
+Load the **linqx-dev-workflow** skill (`skills/linqx-dev-workflow/SKILL.md` in this plugin) and follow it. Run its phases in order, starting with work item intake, before any design or code.
+Do not restate or improvise its content here; the skill is the single source of truth.

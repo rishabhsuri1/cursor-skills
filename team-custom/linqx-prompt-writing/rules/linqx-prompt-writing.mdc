@@ -1,0 +1,6 @@
+---
+description: "Apply when a developer is composing or writing a prompt for a task or for an AI coding agent (Cursor agent) in frac-pro-ops or chat-ai, has just written one, or asks for help phrasing one."
+alwaysApply: false
+---
+Load the **linqx-prompt-writing** skill (`skills/linqx-prompt-writing/SKILL.md` in this plugin) and follow it. Check the prompt against its checklist and ask for anything missing before writing code.
+Do not restate or improvise its content here; the skill is the single source of truth.

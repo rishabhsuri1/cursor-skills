@@ -1,7 +1,7 @@
 {
   "name": "linqx-ux-designer",
-  "description": "LINQX team UX/UI designer rule for frac-pro-ops fracproop-ui (Angular 9.1): every screen, component, layout and style comes from the Sean Color Admin theme pack, with no visual deviations without team approval",
-  "version": "1.0.0",
+  "description": "LINQX team UX/UI designer skill + rule for frac-pro-ops fracproop-ui (Angular 9.1): every screen, component, layout and style comes from the Sean Color Admin theme pack, with no visual deviations without team approval",
+  "version": "1.1.0",
   "author": { "name": "Rishabh Suri" },
   "license": "UNLICENSED",
   "keywords": ["angular", "ux", "ui", "design", "color-admin", "bootstrap", "theme", "linqx"]

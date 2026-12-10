@@ -155,13 +155,13 @@
     {
       "name": "linqx-ops-offline-sync",
       "source": "team-custom/linqx-ops-offline-sync",
-      "description": "LINQX team rule: one write path for offline queueing and direct API calls in the frac-pro-ops operations module (Angular 9.1), with idempotency keys and 409/412 conflict handling",
+      "description": "LINQX team skill + rule: one write path for offline queueing and direct API calls in the frac-pro-ops operations module (Angular 9.1), with idempotency keys and 409/412 conflict handling",
       "license": "UNLICENSED"
     },
     {
       "name": "linqx-ux-designer",
       "source": "team-custom/linqx-ux-designer",
-      "description": "LINQX team UX/UI designer rule for frac-pro-ops fracproop-ui (Angular 9.1): every screen, component, layout and style comes from the Sean Color Admin theme pack, with no visual deviations without team approval",
+      "description": "LINQX team UX/UI designer skill + rule for frac-pro-ops fracproop-ui (Angular 9.1): every screen, component, layout and style comes from the Sean Color Admin theme pack, with no visual deviations without team approval",
       "license": "UNLICENSED"
     },
     {
@@ -179,7 +179,13 @@
     {
       "name": "linqx-dev-workflow",
       "source": "team-custom/linqx-dev-workflow",
-      "description": "LINQX team skill: end-to-end development workflow for a frac-pro-ops or chat-ai work item, from ADO intake, context and open questions through technical design (technical-design-doc-creator), implementation, self-check and check-in",
+      "description": "LINQX team skill + rule: end-to-end development workflow for a frac-pro-ops or chat-ai work item, from ADO intake, context and open questions through technical design (technical-design-doc-creator), implementation, self-check and check-in",
+      "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-prompt-writing",
+      "source": "team-custom/linqx-prompt-writing",
+      "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",
       "license": "UNLICENSED"
     }
   ]

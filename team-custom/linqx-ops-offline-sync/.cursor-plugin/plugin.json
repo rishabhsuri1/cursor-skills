@@ -1,7 +1,7 @@
 {
   "name": "linqx-ops-offline-sync",
-  "description": "LINQX team rule for frac-pro-ops fracproop-ui (Angular 9.1): one write path for offline queueing and direct API calls in the operations module, with idempotency keys and 409/412 conflict handling",
-  "version": "1.0.0",
+  "description": "LINQX team skill + rule for frac-pro-ops fracproop-ui (Angular 9.1): one write path for offline queueing and direct API calls in the operations module, with idempotency keys and 409/412 conflict handling",
+  "version": "1.1.0",
   "author": { "name": "Rishabh Suri" },
   "license": "UNLICENSED",
   "keywords": ["angular", "offline", "indexeddb", "sync", "idempotency", "linqx"]
