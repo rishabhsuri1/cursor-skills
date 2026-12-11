@@ -1,6 +1,6 @@
 {
   "name": "linqx-dev-loop",
-  "description": "LINQX team skill + rule + sessionStart hook (scaffold, not yet reviewed): a session gate starts the loop only for development requests; parent-orchestrated Builder, Judge and Diagnoser sub-agents, a progress ledger, pause-and-resume for human input, a 3-pass cap and a PR step (into release_* for frac-pro-ops, back into the base branch for chat-ai; preflight script, then the ADO MCP) that runs only after a passing pass and the developer's yes",
+  "description": "LINQX team skill + rule + sessionStart hook (scaffold, not yet reviewed): a session gate starts the loop only for development requests; parent-orchestrated Builder, Judge and Diagnoser sub-agents, a progress file, pause-and-resume for human input, a 3-pass cap and a PR step (into release_* for frac-pro-ops, back into the base branch for chat-ai; preflight script, then the ADO MCP) that runs only after a passing pass and the developer's yes",
   "version": "0.1.0",
   "author": {
     "name": "Rishabh Suri"

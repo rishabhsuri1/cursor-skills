@@ -12,10 +12,11 @@
 # The injected context also names the plugin's absolute path (LINQX_DEV_LOOP_ROOT).
 # Windows: run through hooks/run-hook.cmd (Git for Windows bash). Paths are converted with cygpath
 # when it exists (-u to read workspace roots, -m to print LINQX_DEV_LOOP_ROOT as C:/...), and CR is
-# stripped from the input and from ledger lines, so CRLF checkouts and C:\ roots both work.
+# stripped from the input and from progress lines, so CRLF checkouts and C:\ roots both work.
 # Input (stdin): {"session_id": "...", "is_background_agent": bool, "composer_mode": "agent|ask|edit",
 #                 optionally "workspace_roots": ["/path", ...]}
-# Output (stdout): {"additional_context": "..."} or {} to do nothing.
+# Output (stdout): {"additional_context": "..."} (Cursor; other hosts get their own field name, see the end)
+#                  or {} to do nothing.
 set -u
 
 input="$(cat 2>/dev/null || true)"
@@ -40,7 +41,7 @@ Classify the developer'"'"'s FIRST request in this session once, before acting o
 
 It is a DEVELOPMENT request when it asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai. Signals:
 - Development intent: develop, implement, fix bug, bugfix, start work on, build this, pick up, code this, work on US / task / bug.
-- Work item IDs: a bare 5-6 digit ADO ID (164772), US 164772, Task 164351, Bug 12345, #164772, or an ADO work item URL containing _workitems/edit/<id>.
+- Work item IDs: a bare 5-6 digit ADO ID (164772), US 164772, Task 164351, Bug 12345, #164772, or an ADO work item link (https://dev.azure.com/<org>/<project>/_workitems/edit/<id>).
 - A work item ID together with an action verb (implement, fix, build, develop, code, start, pick up, work on) counts as development.
 - Resuming a linqx-dev-loop, or answering one of its questions, also counts.
 
@@ -50,7 +51,7 @@ If it IS a development request: load the linqx-dev-loop skill and follow it (it 
 If it is NOT: ignore this gate and the linqx-dev-loop entirely, do nothing extra and don'"'"'t mention it. Handle the request as usual.
 If unsure, ask the developer one short question: run the linqx-dev-loop for this, yes or no.
 
-This applies later in the session too: a later reply that answers a question from a paused linqx-dev-loop resumes that loop (load the skill and continue from its ledger).
+This applies later in the session too: a later reply that answers a question from a paused linqx-dev-loop resumes that loop (load the skill and continue from its progress file).
 </LINQX-DEV-LOOP-GATE>'
 
 # ---- Look for a paused or running loop: .linqx/dev-loop/*/progress.md in the working directory ----
@@ -85,14 +86,19 @@ $root
 $root"
   for f in "$root"/.linqx/dev-loop/*/progress.md; do
     [ -f "$f" ] || continue
+    # Header: WORK_ITEM. State: the LAST "STATE: <state> | pass: N | waiting_on: <role> | ..." line wins.
     state="" waiting="" item="" n=0
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do   # also reads a last line with no newline
+      line="${line%$'\r'}"
       case "$line" in
-        STATE:*)      state="${line#STATE:}" ;;
-        WAITING_ON:*) waiting="${line#WAITING_ON:}" ;;
-        WORK_ITEM:*)  item="${line#WORK_ITEM:}" ;;
+        STATE:*)
+          rest="${line#STATE:}"
+          state="${rest%%|*}"
+          waiting=""
+          case "$rest" in *"waiting_on:"*) waiting="${rest#*waiting_on:}"; waiting="${waiting%%|*}" ;; esac ;;
+        WORK_ITEM:*) [ -n "$item" ] || item="${line#WORK_ITEM:}" ;;
       esac
-      n=$((n + 1)); [ "$n" -ge 20 ] && break
+      n=$((n + 1)); [ "$n" -ge 2000 ] && break
     done < "$f"
     state="$(printf '%s' "$state" | tr -d '[:space:]')"
     waiting="$(printf '%s' "$waiting" | tr -d '[:space:]')"
@@ -105,7 +111,7 @@ $root"
       *) continue ;;
     esac
     notes="$notes
-A linqx-dev-loop is $word for work item $item (waiting on $waiting). If the developer's message answers it or asks to resume, load linqx-dev-loop and resume from the ledger. This applies even if the first request isn't a development request."
+A linqx-dev-loop is $word for work item $item (waiting on $waiting). If the developer's message answers it or asks to resume, load linqx-dev-loop and resume from the progress file. This applies even if the first request isn't a development request."
   done
 done <<EOF
 $roots
@@ -123,7 +129,7 @@ if [ -d "$plugin_root/skills/linqx-dev-loop/scripts" ]; then
   if command -v cygpath >/dev/null 2>&1; then plugin_root="$(cygpath -m "$plugin_root" 2>/dev/null || printf '%s' "$plugin_root")"; fi
   ctx="$ctx
 <LINQX-DEV-LOOP-PATHS>
-LINQX_DEV_LOOP_ROOT=$plugin_root; scripts at $plugin_root/skills/linqx-dev-loop/scripts/ (validate.sh, pr-preflight.sh)
+LINQX_DEV_LOOP_ROOT=$plugin_root; scripts at $plugin_root/skills/linqx-dev-loop/scripts/ (validate.sh, pr-preflight.sh, check-progress.sh); run them as: bash <path>
 Role files (prompt files, not skills) at $plugin_root/skills/linqx-dev-loop/roles/: builder.md, judge.md, diagnoser.md. Workflow, files and roles are listed in $plugin_root/README.md.
 </LINQX-DEV-LOOP-PATHS>"
 fi
@@ -139,5 +145,14 @@ ctx="${ctx//\\/\\\\}"
 ctx="${ctx//\"/\\\"}"
 ctx="${ctx//$tab/\\t}"
 ctx="${ctx//$'\n'/\\n}"
-printf '{"additional_context": "%s"}\n' "$ctx"
+# Output format by platform (as Superpowers does): Cursor reads additional_context; Claude Code reads
+# hookSpecificOutput.additionalContext (and would read both, so emit only one); Copilot CLI and other
+# SDK hosts read a top-level additionalContext.
+if [ -n "${CURSOR_PLUGIN_ROOT:-}" ] || [ -z "${CLAUDE_PLUGIN_ROOT:-}${COPILOT_CLI:-}" ]; then
+  printf '{"additional_context": "%s"}\n' "$ctx"
+elif [ -z "${COPILOT_CLI:-}" ]; then
+  printf '{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "%s"}}\n' "$ctx"
+else
+  printf '{"additionalContext": "%s"}\n' "$ctx"
+fi
 exit 0

@@ -2,20 +2,27 @@
 
 LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaffold). A parent agent runs a fixed state machine: a **Builder** sub-agent changes the code, a script validates it, a fresh **Judge** checks the diff against the request, a **Diagnoser** plans the fix after a miss, and a PR is raised only after a pass and the developer's yes. The loop is capped at 3 passes. Briefs go to the sub-agents as files, and a progress file survives context loss. The roles are prompt files, not skills.
 
+## Prerequisites
+
+- **Git** and **bash**. On macOS and Linux that is already there. **On Windows install Git for Windows** (https://gitforwindows.org) and keep **Git Bash** (`bash.exe`) on the PATH or in its default location (`C:\Program Files\Git\bin`): the hook wrapper `hooks/run-hook.cmd` and every script run through it, and the agent runs the scripts as `bash <path>`.
+- **Python** (`python3`, `python` or `py`, any 3.x) only for `pr-preflight.sh` (it prints JSON) and for Python projects in `validate.sh`.
+- The project's own build tools for the stacks you change (Maven/Gradle or their wrappers, Node + `node_modules`, pytest/mypy).
+- Windows is **untested**: see "Tests" below for what is covered and what isn't.
+
 ## Workflow (the steps the parent runs)
 
 1. **Gate.** The sessionStart hook injects a gate; the agent classifies the first request. Only a development request starts the loop. A paused loop in the working directory is announced.
-2. **S1 REQUEST.** Create `.linqx/dev-loop/<work-item>/` and the ledger; write `request.md` with acceptance criteria. Vague or missing criteria pause the loop for questions.
+2. **S1 REQUEST.** Create `.linqx/dev-loop/<work-item>/` and `progress.md`; write `request.md` with acceptance criteria. Vague or missing criteria pause the loop for questions.
 3. **S2 BRANCH.** Propose the base and work-branch names, get the developer's confirmation, cut the branch.
-4. **S3 BASE, S4 HEADER.** Record BASE (`git rev-parse HEAD`) and the PR target in the ledger.
-5. **P0 START.** Re-read the ledger; N = per-pass lines + 1; N > 3 means stop at the cap.
+4. **S3 BASE, S4 HEADER.** Record BASE (`git rev-parse HEAD`) in the progress file header.
+5. **P0 START.** Re-read the progress file; N = `PASS` lines + 1; N > 3 means stop at the cap.
 6. **P1 BUILDER.** Fill and dispatch `roles/builder.md`: plan, change, commit, run `validate.sh`, fix what it reports.
 7. **P2 GATE.** Read `validation-report.md` (written by the script, `OVERALL: PASS|FAIL`).
 8. **P3 DIFF.** Check the report's `HEAD:` equals `git rev-parse HEAD`; write `diff.patch` (`BASE..HEAD`).
 9. **P4 JUDGE.** A new Judge (`roles/judge.md`) sees only the request, the diff and the validation report. A pass needs script PASS **and** Judge YES.
 10. **P5 PR.** Preflight, draft, ask "Raise this PR?", then create it (ADO MCP) or hand over a ready-to-paste PR.
 11. **P6 DIAGNOSER.** After a failed pass 1 or 2: `roles/diagnoser.md` writes `fix-plan.md`; back to step 5. After pass 3: stop at the cap.
-12. **Pause and resume.** Any human question saves state, pauses (no pass used) and resumes from the ledger. **Stop** reasons: `cap`, `blocked`, `ended-by-human`.
+12. **Pause and resume.** Any human question saves state, pauses (no pass used) and resumes from the header and the last `STATE:` line. **Stop** reasons: `cap`, `blocked`, `ended-by-human`.
 
 ## Files
 
@@ -31,14 +38,20 @@ LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaf
 | `skills/linqx-dev-loop/roles/judge.md` | Judge role file: functionality only, never sees the Builder's report |
 | `skills/linqx-dev-loop/roles/diagnoser.md` | Diagnoser role file: root cause, repeat detection, minimal fix plan |
 | `skills/linqx-dev-loop/scripts/validate.sh` | Deterministic typecheck and tests; refuses a dirty tree; Sonar parked |
-| `skills/linqx-dev-loop/scripts/pr-preflight.sh` | Checks before a PR is drafted |
-| `skills/linqx-dev-loop/references/progress-file.md` | Ledger spec, validation rules, resume algorithm, why the cap is 3 |
+| `skills/linqx-dev-loop/scripts/pr-preflight.sh` | PR preflight: refuses unless the last pass shows validation PASS and judge YES; never pushes without `--push` |
+| `skills/linqx-dev-loop/scripts/check-progress.sh` | Checks `progress.md` against its two validation rules |
+| `skills/linqx-dev-loop/references/progress-file.md` | Progress file format (header, `STATE:` and `PASS` lines), resume, two validation rules, why the cap is 3 |
 | `skills/linqx-dev-loop/references/pr-step.md` | The PR step (the PR creator is the parent plus the preflight script, not a sub-agent) |
 | `skills/linqx-dev-loop/references/local-sonar.md` | Findings on running Sonar locally (parked) |
 | `tests/run-all.sh` | Runs every `tests/test-*.sh`, `bash -n`, and shellcheck if installed |
-| `tests/test-validate.sh`, `tests/test-session-start-hook.sh`, `tests/lib.sh` | Tests for `validate.sh`, the hook and the wrapper's bash path; shared helpers |
+| `tests/test-*.sh`, `tests/lib.sh`, `tests/classify-request.sh` | The tests, their shared helpers, and the request-classification helper |
+| `tests/pressure/` | Manual agent-behaviour scenarios (not run automatically) |
 | `.gitattributes` | Keeps LF line endings for scripts and the wrapper |
 
 ## Tests
 
-`bash tests/run-all.sh` (bash 3.2 and BSD tools compatible). The Windows path of `run-hook.cmd` is untested.
+`bash tests/run-all.sh` runs every small `tests/test-*.sh` (one behaviour per file, bash 3.2 and BSD tools compatible, temp dirs only), then `bash -n` on all scripts and shellcheck if it is installed. They cover `validate.sh`, `pr-preflight.sh`, `check-progress.sh`, the session-start hook, development-request detection (against the gate text, see below), the `run-hook.cmd` wrapper, and the structure of the plugin.
+
+- **Request detection can't live in a hook.** Cursor's `sessionStart` hook gets no prompt text, and `beforeSubmitPrompt` gets the prompt but can only allow or block it, not add context. So the hook injects the gate text and the agent classifies the first request. `tests/classify-request.sh` is an executable copy of those criteria, used only by the tests.
+- **Windows is untested.** The `cmd` half of `hooks/run-hook.cmd`, real `cygpath`, and Git Bash on Windows were never run; the tests check the bash half, simulate `cygpath`, and check statically that the files are LF-only, scripts are run as `bash <path>`, and no GNU-only or bash-4-only construct is used.
+- **`tests/pressure/`** holds scenario prompts for agent behaviour (not run by `run-all.sh`); see `tests/pressure/README.md` for how to run them by hand with the Cursor CLI.

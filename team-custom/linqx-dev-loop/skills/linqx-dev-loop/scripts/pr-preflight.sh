@@ -12,8 +12,12 @@
 #                   [--base-branch <branch>] [--push]
 #
 # Steps:
-#   1. Verify the latest pass's judge-report.md ends with "OVERALL: YES" and the same pass's
-#      validation-report.md ends with "OVERALL: PASS". Otherwise exit 3, no JSON.
+#   1. Gates, all from the latest finished pass, otherwise exit 3 and no JSON:
+#        - <loop-dir>/progress.md passes check-progress.sh (header exists, last STATE line valid) and
+#          isn't STOPPED;
+#        - its last "PASS N:" line says "validation: PASS" and "judge: YES";
+#        - pass-N/judge-report.md has "OVERALL: YES" and pass-N/validation-report.md ends with
+#          "OVERALL: PASS" (a SKIPPED Sonar row is fine: the script's OVERALL already accounts for it).
 #   2. Compute the target, branching on --repo:
 #        frac-pro-ops -> release_<env> from --target-env qa|uat|preprod (production has no
 #                        release branch: none, ask the tech lead).
@@ -27,12 +31,13 @@
 #      remote_url, compare_url, commits, files, judge_report, validation_report, notes.
 #
 # Exit codes: 0 ok, 2 bad usage, 3 verdict check failed, 4 push failed.
-# Requirements: bash, git, python3 (stdlib only). Tokens are never read, printed or stored here.
+# Requirements: bash, git, and python3 (or python or py; stdlib only) for the JSON. Tokens are never
+# read, printed or stored here. Windows: run it as `bash <path>/pr-preflight.sh` from Git Bash.
 set -euo pipefail
 
 work_item="" repo="" source_branch="" base="" loop_dir="" target_env="" base_branch="" push="no"
 
-usage() { sed -n '2,25p' "$0"; exit 2; }
+usage() { sed -n '2,31p' "$0"; exit 2; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -58,11 +63,34 @@ if [ "$repo" = chat-ai ] && [ -z "$base_branch" ]; then echo "chat-ai needs --ba
 git rev-parse --verify "${source_branch}^{commit}" >/dev/null 2>&1 || { echo "unknown source branch: $source_branch" >&2; exit 2; }
 git rev-parse --verify "${base}^{commit}" >/dev/null 2>&1 || { echo "unknown --base: $base" >&2; exit 2; }
 
-# 1. Verdict checks: Judge YES and validation OVERALL: PASS, both from the latest pass.
-latest_judge="$(find "$loop_dir" -path '*/pass-*/judge-report.md' 2>/dev/null | sort -V | tail -n 1)"
-[ -n "$latest_judge" ] || { echo "no judge-report.md found in $loop_dir; refusing" >&2; exit 3; }
+# A working Python for the JSON (checked first, so nothing is pushed and then fails).
+PY=""
+for c in python3 python py; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi
+done
+[ -n "$PY" ] || { echo "no working python (tried python3, python, py): needed for the JSON output" >&2; exit 2; }
+
+# 1. Gates: the progress file's last PASS line must show validation PASS and judge YES, and the reports must agree.
+here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+progress="$loop_dir/progress.md"
+check_out="$(bash "$here/check-progress.sh" "$progress" 2>&1)" || { echo "$check_out; refusing" >&2; exit 3; }
+last_state="" last_pass=""
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  case "$line" in
+    STATE:*) last_state="$line" ;;
+    PASS\ [0-9]*:*) last_pass="$line" ;;
+  esac
+done < "$progress"
+case "$last_state" in "STATE: STOPPED"*) echo "the loop is STOPPED; refusing" >&2; exit 3 ;; esac
+[ -n "$last_pass" ] || { echo "progress.md has no finished PASS line; refusing" >&2; exit 3; }
+case "$last_pass" in *"| validation: PASS |"*) ;; *) echo "last PASS line doesn't show validation: PASS; refusing: $last_pass" >&2; exit 3 ;; esac
+case "$last_pass" in *"| judge: YES |"*) ;; *) echo "last PASS line doesn't show judge: YES; refusing: $last_pass" >&2; exit 3 ;; esac
+pass_no="${last_pass#PASS }"; pass_no="${pass_no%%:*}"
+latest_judge="$loop_dir/pass-$pass_no/judge-report.md"
+[ -f "$latest_judge" ] || { echo "no $latest_judge; refusing" >&2; exit 3; }
 grep -q '^OVERALL: YES' "$latest_judge" || { echo "latest Judge verdict is not YES; refusing" >&2; exit 3; }
-latest_validation="$(dirname "$latest_judge")/validation-report.md"
+latest_validation="$loop_dir/pass-$pass_no/validation-report.md"
 [ -f "$latest_validation" ] || { echo "no validation-report.md next to the judge report; refusing" >&2; exit 3; }
 tail -n 1 "$latest_validation" | grep -q '^OVERALL: PASS' || { echo "validation did not end OVERALL: PASS; refusing" >&2; exit 3; }
 
@@ -70,7 +98,7 @@ tail -n 1 "$latest_validation" | grep -q '^OVERALL: PASS' || { echo "validation 
 #    frac-pro-ops: the PR goes from the work branch INTO release_<env>. Production has no release branch
 #                  (branching-strategy 5.1): ask the tech lead.
 #    chat-ai:      no release_*/unified_* flow: the PR goes back into the branch the work branch was cut
-#                  from (--base-branch, recorded as BASE_BRANCH in the ledger).
+#                  from (--base-branch, recorded as BASE_BRANCH in progress.md).
 target="" target_status=""
 notes=()
 if [ "$repo" = "frac-pro-ops" ]; then
@@ -118,7 +146,7 @@ files="$(git diff --name-only "${base}..${source_branch}")"
 REPO="$repo" WORK_ITEM="$work_item" SOURCE="$source_branch" TARGET="$target" TSTATUS="$target_status" \
 PUSHED="$pushed" REMOTE="$remote_url" COMMITS="$commits" FILES="$files" JUDGE="$latest_judge" \
 VALIDATION="$latest_validation" NOTES="$(printf '%s\n' "${notes[@]+"${notes[@]}"}")" \
-python3 - <<'PY'
+"$PY" - <<'PY'
 import json, os, re
 from urllib.parse import quote
 e = os.environ

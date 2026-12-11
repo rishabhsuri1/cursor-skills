@@ -27,7 +27,7 @@
 # Check IDs are qualified with the project so they are unique across services: J1[services/invoice-svc];
 # a project at the repo root is written J1[root].
 #
-# Requirements: bash, git, python3 (stdlib only). Optional: timeout, mvn/gradle (or wrappers),
+# Requirements: bash, git (Git Bash on Windows). Python (python3, python or py) only for Python projects. Optional: timeout, mvn/gradle (or wrappers),
 # pytest, mypy, node + the project's node_modules (npx runs with --no-install, never downloads).
 # This script makes no network calls and writes nothing in the repo; the project's own build
 # tools write their usual (gitignored) output folders, and may fetch dependencies as they normally do.
@@ -74,6 +74,13 @@ if [ -n "$dirty" ]; then
   } >&2
   exit 2
 fi
+
+# A working Python for the Python checks: python3, python or py (Windows often has only python or py,
+# and the Microsoft Store python3 stub exists but fails to run, hence the trial run).
+PY=""
+for c in python3 python py; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys' >/dev/null 2>&1; then PY="$c"; break; fi
+done
 
 timeout_s="${LINQX_CHECK_TIMEOUT:-1800}"
 tmo=()   # empty when there is no `timeout` (stock macOS): expand it as "${tmo[@]+"${tmo[@]}"}" so bash 3.2 + set -u is fine
@@ -200,14 +207,14 @@ for p in $py_projects; do
   mypy_cfg=0
   { [ -f "$root/$p/mypy.ini" ] || [ -f "$root/$p/.mypy.ini" ] || grep -qs '^\[mypy' "$root/$p/setup.cfg" "$root/$p/tox.ini" || grep -qs '^\[tool\.mypy' "$root/$p/pyproject.toml"; } && mypy_cfg=1
   if [ "$mypy_cfg" = 1 ]; then
-    if python3 -m mypy --version >/dev/null 2>&1; then
+    if [ -n "$PY" ] && "$PY" -m mypy --version >/dev/null 2>&1; then
       # shellcheck disable=SC2086
-      run_check tc P1 "$p" "$p" python3 -m mypy $pyfiles
-    else skip_or_notrun tc P1 "$p" "python3 -m mypy" NOT_RUN "mypy is configured but not installed"; fi
-  else
+      run_check tc P1 "$p" "$p" "$PY" -m mypy $pyfiles
+    else skip_or_notrun tc P1 "$p" "python -m mypy" NOT_RUN "mypy is configured but python or mypy is not installed"; fi
+  elif [ -n "$PY" ]; then
     # shellcheck disable=SC2086
-    run_check tc P1 "$p" "$p" python3 -m compileall -q $pyfiles
-  fi
+    run_check tc P1 "$p" "$p" "$PY" -m compileall -q $pyfiles
+  else skip_or_notrun tc P1 "$p" "python -m compileall" NOT_RUN "python not found (tried python3, python, py)"; fi
 done
 for p in $ng_projects; do
   if [ ! -d "$root/$p/node_modules" ]; then
@@ -234,10 +241,10 @@ for p in $java_projects; do
   fi
 done
 for p in $py_projects; do
-  if python3 -m pytest --version >/dev/null 2>&1; then
+  if [ -n "$PY" ] && "$PY" -m pytest --version >/dev/null 2>&1; then
     # pytest exit code 5 = no tests collected: the project has no tests, so SKIPPED, not FAIL.
-    skip_exit=5 run_check test P2 "$p" "$p" python3 -m pytest -q
-  else skip_or_notrun test P2 "$p" "python3 -m pytest" NOT_RUN "pytest not installed"; fi
+    skip_exit=5 run_check test P2 "$p" "$p" "$PY" -m pytest -q
+  else skip_or_notrun test P2 "$p" "python -m pytest" NOT_RUN "python or pytest not installed"; fi
 done
 for p in $ng_projects; do
   if [ ! -d "$root/$p/node_modules" ]; then

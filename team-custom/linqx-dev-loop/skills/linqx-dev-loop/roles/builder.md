@@ -53,7 +53,7 @@ Read `fix-plan.md` and address **only** what it lists, in order. Don't redo work
 **Commit all your work first.** Run the validation script from the repo root. It refuses to run (exit 2, "dirty working tree") if anything tracked is modified or any untracked file isn't ignored (`.linqx/` and the output folder don't count), so it validates exactly what you committed and the Judge will see. It is deterministic, it owns the quality verdict, and **it writes `validation-report.md` itself. You must not write or edit that file**, and you must not paste anything into it.
 
 ```
-{{VALIDATE_SH}} --base {{BASE}} --out {{LOOP_DIR}}/pass-{{PASS}} --stacks {{STACKS}}
+bash {{VALIDATE_SH}} --base {{BASE}} --out {{LOOP_DIR}}/pass-{{PASS}} --stacks {{STACKS}}
 ```
 (Leave out `--stacks` to auto-detect from the diff.) Exit code 0 = `OVERALL: PASS`, 1 = `OVERALL: FAIL`, 2 = bad usage or a dirty tree (nothing ran: commit, then run again).
 
@@ -132,14 +132,14 @@ Stop and return `BLOCKED` or `NEEDS_CONTEXT` (never push on) when:
 - A check fails the same way a third time in this pass and you are about to try the same fix again.
 - The change needs files outside the repo or outside the work item's scope. List it under "Out of scope noticed" instead.
 - You are tempted to push, merge, open a PR, or call anything in ADO.
-- You are tempted to read the Judge's report, other passes' folders or the ledger.
+- You are tempted to read the Judge's report, other passes' folders or the progress file.
 
 ## Integration
 
 - **Before you:** the parent wrote `request.md`, cut the branch and recorded BASE; from pass 2 the Diagnoser wrote `fix-plan.md`.
 - **You write:** commits on `{{BRANCH}}`, `builder-report.md`, and (through the script only) `validation-report.md`.
 - **After you:** the parent checks the report's `HEAD:` equals `git rev-parse HEAD`, writes `diff.patch`, and starts a **fresh Judge** that never sees your report. The Diagnoser (after a failed pass 1 or 2) does read it, and treats it as unverified.
-- **The parent owns** the ledger, the pass count and the cap. You never count passes.
+- **The parent owns** the progress file, the pass count and the cap. You never count passes.
 
 ## Example
 

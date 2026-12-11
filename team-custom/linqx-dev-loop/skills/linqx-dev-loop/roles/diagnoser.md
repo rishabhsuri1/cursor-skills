@@ -27,7 +27,7 @@ The parent dispatches you only after pass 1 or 2 did not pass. Never after pass 
 3. Validation report: `{{LOOP_DIR}}/pass-{{PASS}}/validation-report.md`
 4. Diff from BASE: `{{LOOP_DIR}}/pass-{{PASS}}/diff.patch`
 5. Builder report (plan, files, commits, concerns): `{{LOOP_DIR}}/pass-{{PASS}}/builder-report.md`. You may read it, unlike the Judge. Use it to understand what the Builder meant to do. Treat its claims as unverified unless the diff or the validation report backs them.
-6. Earlier passes, copied from the ledger by the parent (you don't open `progress.md` yourself):
+6. Earlier passes, copied from the progress file by the parent (you don't open `progress.md` yourself):
 ```
 {{PRIOR_PASS_LINES}}
 ```

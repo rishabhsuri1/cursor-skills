@@ -1,10 +1,10 @@
 ---
-description: "Apply when a developer asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai: develop, implement, fix bug or bugfix, start work on, build this, pick up, code this, work on US/task/bug, especially with a work item ID (164772, US 164772, Task 164351, Bug 12345, #164772, or a _workitems/edit/<id> URL), or to resume or answer a paused linqx-dev-loop. Not for questions, reviews, research, docs, ADRs or estimations."
+description: "Use when a developer asks to build, implement or fix a LINQX work item or request end to end in frac-pro-ops or chat-ai: develop, implement, fix bug or bugfix, start work on, build this, pick up, code this, work on US/task/bug, especially with a work item ID (164772, US 164772, Task 164351, Bug 12345, #164772, or a _workitems/edit/<id> URL), or to resume or answer a paused linqx-dev-loop. Not for questions, reviews, research, docs, ADRs, estimations or quick edits."
 alwaysApply: false
 ---
 **Is this a development request?** Yes only if it asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai.
 - Intent words: develop, implement, fix bug or bugfix, start work on, build this, pick up, code this, work on US / task / bug.
-- Work item IDs: bare 5–6 digit ADO IDs (164772), `US 164772`, `Task 164351`, `Bug 12345`, `#164772`, ADO URLs with `_workitems/edit/<id>`.
+- Work item IDs: bare 5–6 digit ADO IDs (164772), `US 164772`, `Task 164351`, `Bug 12345`, `#164772`, ADO links (`https://dev.azure.com/<org>/<project>/_workitems/edit/<id>`).
 - An ID together with an action verb counts as development. Resuming or answering a paused loop counts.
 - Not development: questions ("how does", "explain", "what is"), reviews, research, docs, ADRs, estimations, or an ID with no action verb.
 
