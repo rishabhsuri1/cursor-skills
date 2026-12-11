@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# linqx-dev-loop sessionStart hook.
+#
+# sessionStart fires when a conversation is created, before the user's first prompt exists,
+# so this hook cannot classify the request itself. It injects a short gate instruction
+# (additional_context) that tells the agent how to classify the first request and to load
+# the linqx-dev-loop skill only for a development request. It also looks for a paused or
+# running loop in the session's working directory and tells the agent about it.
+#
+# Dependency-free (bash 3.2 and BSD sed compatible: bash builtins and sed only), no network,
+# no files written, prints only JSON on stdout. Cloud agents are out of scope.
+# Input (stdin): {"session_id": "...", "is_background_agent": bool, "composer_mode": "agent|ask|edit",
+#                 optionally "workspace_roots": ["/path", ...]}
+# Output (stdout): {"additional_context": "..."} or {} to do nothing.
+set -u
+
+input="$(cat 2>/dev/null || true)"
+
+# Ask mode can't edit code, so the loop never applies there: do nothing.
+case "$input" in
+  *'"composer_mode"'*'"ask"'*) printf '{}\n'; exit 0 ;;
+esac
+
+gate='<LINQX-DEV-LOOP-GATE>
+<SUBAGENT-STOP>
+If you are a sub-agent (you were dispatched by a parent agent with a brief, e.g. a linqx-dev-loop Builder, Judge or Diagnoser brief), skip this gate entirely and follow your brief.
+</SUBAGENT-STOP>
+
+Classify the developer'"'"'s FIRST request in this session once, before acting on it.
+
+It is a DEVELOPMENT request when it asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai. Signals:
+- Development intent: develop, implement, fix bug, bugfix, start work on, build this, pick up, code this, work on US / task / bug.
+- Work item IDs: a bare 5-6 digit ADO ID (164772), US 164772, Task 164351, Bug 12345, #164772, or an ADO work item URL containing _workitems/edit/<id>.
+- A work item ID together with an action verb (implement, fix, build, develop, code, start, pick up, work on) counts as development.
+- Resuming a linqx-dev-loop, or answering one of its questions, also counts.
+
+It is NOT a development request when it is a question (how does, explain, what is, why), a review, research, docs, an ADR, an estimation, or anything else that doesn'"'"'t ask for code changes. A work item ID alone, without an action verb, is not enough.
+
+If it IS a development request: load the linqx-dev-loop skill and follow it (it starts with setup S1 REQUEST and the linqx-dev-workflow prerequisites).
+If it is NOT: ignore this gate and the linqx-dev-loop entirely, do nothing extra and don'"'"'t mention it. Handle the request as usual.
+If unsure, ask the developer one short question: run the linqx-dev-loop for this, yes or no.
+
+This applies later in the session too: a later reply that answers a question from a paused linqx-dev-loop resumes that loop (load the skill and continue from its ledger).
+</LINQX-DEV-LOOP-GATE>'
+
+# ---- Look for a paused or running loop: .linqx/dev-loop/*/progress.md in the working directory ----
+roots="$PWD"
+[ -n "${CURSOR_PROJECT_DIR:-}" ] && roots="$roots
+$CURSOR_PROJECT_DIR"
+# workspace_roots from the input, if present: take the [...] list, split on commas, strip quotes.
+wr="$(printf '%s' "$input" | tr -d '\n' | sed -n 's/.*"workspace_roots"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p')"
+if [ -n "$wr" ]; then
+  roots="$roots
+$(printf '%s' "$wr" | sed -e 's/","/\
+/g' -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')"
+fi
+
+notes=""
+seen=""
+while IFS= read -r root; do
+  [ -n "$root" ] || continue
+  case "
+$seen
+" in *"
+$root
+"*) continue ;; esac
+  seen="$seen
+$root"
+  for f in "$root"/.linqx/dev-loop/*/progress.md; do
+    [ -f "$f" ] || continue
+    state="" waiting="" item="" n=0
+    while IFS= read -r line; do
+      case "$line" in
+        STATE:*)      state="${line#STATE:}" ;;
+        WAITING_ON:*) waiting="${line#WAITING_ON:}" ;;
+        WORK_ITEM:*)  item="${line#WORK_ITEM:}" ;;
+      esac
+      n=$((n + 1)); [ "$n" -ge 20 ] && break
+    done < "$f"
+    state="$(printf '%s' "$state" | tr -d '[:space:]')"
+    waiting="$(printf '%s' "$waiting" | tr -d '[:space:]')"
+    item="$(printf '%s' "$item" | tr -d '[:space:]')"
+    case "$item" in ''|*[!A-Za-z0-9_-]*) continue ;; esac
+    case "$waiting" in ''|*[!A-Za-z0-9_-]*) waiting="none" ;; esac
+    case "$state" in
+      PAUSED)  word="paused" ;;
+      RUNNING) word="running" ;;
+      *) continue ;;
+    esac
+    notes="$notes
+A linqx-dev-loop is $word for work item $item (waiting on $waiting). If the developer's message answers it or asks to resume, load linqx-dev-loop and resume from the ledger. This applies even if the first request isn't a development request."
+  done
+done <<EOF
+$roots
+EOF
+
+ctx="$gate"
+if [ -n "$notes" ]; then
+  ctx="$ctx
+<LINQX-DEV-LOOP-STATE>$notes
+</LINQX-DEV-LOOP-STATE>"
+fi
+
+# JSON-escape with bash parameter expansion (no sed escapes, so it behaves the same on BSD and GNU).
+tab="$(printf '\t')"
+ctx="${ctx//\\/\\\\}"
+ctx="${ctx//\"/\\\"}"
+ctx="${ctx//$tab/\\t}"
+ctx="${ctx//$'\n'/\\n}"
+printf '{"additional_context": "%s"}\n' "$ctx"
+exit 0

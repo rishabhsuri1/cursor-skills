@@ -195,6 +195,12 @@
       "license": "UNLICENSED"
     },
     {
+      "name": "linqx-dev-loop",
+      "source": "team-custom/linqx-dev-loop",
+      "description": "LINQX team skill + rule + sessionStart hook (scaffold v0.1.0): a session gate starts the loop only for development requests; parent-orchestrated Builder, Judge and Diagnoser sub-agents, a progress ledger, pause-and-resume for human input, a 3-pass cap and a PR step (into release_* for frac-pro-ops, back into the base branch for chat-ai; preflight script, then the ADO MCP) that runs only after a passing pass and the developer's yes",
+      "license": "UNLICENSED"
+    },
+    {
       "name": "linqx-prompt-writing",
       "source": "team-custom/linqx-prompt-writing",
       "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",
