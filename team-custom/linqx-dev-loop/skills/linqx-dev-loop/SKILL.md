@@ -12,9 +12,9 @@ metadata:
 
 You are the **parent agent**. You run a fixed state machine, hand work to sub-agents through brief files, and read back one status line plus a report file from each. You never edit product code, tests or config yourself, not even a one-line fix, because that would skip the Judge.
 
-Related skills:
-- [linqx-branching-strategy](../../../linqx-branching-strategy/skills/linqx-branching-strategy/SKILL.md): base branch and branch name (sections 0–1), PR rules (6), confirmations (7), chat-ai note.
-- [linqx-dev-workflow](../../../linqx-dev-workflow/skills/linqx-dev-workflow/SKILL.md): intake, ADO context, questions and design (Phases 1–4) must be done before setup. Phase 5 is what the Builder follows.
+Related skills (named, not linked, so they resolve once the plugins are installed):
+- **linqx-branching-strategy** (plugin of the same name): base branch and branch name (sections 0–1), PR rules (6), confirmations (7), chat-ai note.
+- **linqx-dev-workflow** (plugin of the same name): intake, ADO context, questions and design (Phases 1–4) must be done before setup. Phase 5 is what the Builder follows.
 
 ## How it's triggered
 
@@ -59,6 +59,7 @@ Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working
 | `pass-N/diagnoser-brief.md`, `fix-plan.md` | Parent, Diagnoser | Diagnoser; Parent, next Builder |
 | `pass-N/human-input.md` | Parent (developer's answers, verbatim) | Builder or Diagnoser on resume |
 | `pr-draft.md` | Parent (P5: title, description, source, target) | Parent, developer |
+| `branch-proposal.md`, `setup-input.md` | Parent (S2 names awaiting confirmation; setup answers) | Parent on resume |
 
 Briefs hold paths and a few facts. Never paste chat or the Builder's reasoning into a brief.
 
@@ -73,51 +74,49 @@ Briefs hold paths and a few facts. Never paste chat or the Builder's reasoning i
 | `{{HEAD}}` | `git rev-parse HEAD` after the Builder returns | judge, diagnoser |
 | `{{STACKS}}` | a comma-separated list with **no spaces**, from `java`, `python`, `angular` (e.g. `java,angular`), from the design / files expected to change | builder |
 | `{{DESIGN_POINTERS}}` | paths or links to the approved design and ADO context from linqx-dev-workflow Phase 4 | builder |
-| `{{VALIDATE_SH}}` | absolute path to this plugin's `scripts/validate.sh` | builder |
+| `{{VALIDATE_SH}}` | `<LINQX_DEV_LOOP_ROOT>/skills/linqx-dev-loop/scripts/validate.sh`, taking the root from the `LINQX_DEV_LOOP_ROOT=` line the session hook put in your context | builder |
 | `{{PRIOR_PASS_LINES}}` | the ledger's per-pass lines for passes before this one, verbatim, or `none` | diagnoser |
 | `{{PASSES_LEFT}}` | `3 - PASS` (1 or 2: the Diagnoser never runs after pass 3) | diagnoser |
 | `{{HUMAN_INPUT}}` | path to `pass-N/human-input.md` after a pause in this pass, else `none` | builder, diagnoser |
 
-Fill each placeholder with the bare value; the templates carry no hints you need to delete. Never put a token or PAT in a placeholder. Delete the judge-brief's leading parent comment before handing it over.
+The pre-flight script is in the same folder (`pr-preflight.sh`). If the `LINQX_DEV_LOOP_ROOT=` line is missing (the hook didn't run), look for the scripts in this order: `~/.cursor/plugins/cache/*/linqx-dev-loop/*/skills/linqx-dev-loop/scripts/` (newest), then `team-custom/linqx-dev-loop/skills/linqx-dev-loop/scripts/` in a cursor-skills checkout; if neither exists, ask the developer. Fill each placeholder with the bare value; the templates carry no hints you need to delete. Never put a token or PAT in a placeholder. Delete the judge-brief's leading parent comment before handing it over.
 
 ## State machine
 
 Before each state, append a marker line to the ledger: `Setup > <STATE>` or `Pass N/3 > <STATE>`. Line formats: [references/progress-file.md](references/progress-file.md).
 
-**Setup (once)**
-1. `S1 REQUEST`: write `request.md`: work item ID, title, request text, acceptance criteria numbered `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, **ask the developer questions to refine them before the loop starts** and write the refined list into `request.md`. Don't go on without a testable criterion.
-2. `S2 BRANCH`: check you're on this work item's work branch with a clean working tree. If not, cut it after the developer confirms the exact names (never push here). **frac-pro-ops:** per linqx-branching-strategy section 0 (base `unified_production`), named `<id>-<short-desc>`. **chat-ai** (the loop overrides the strategy here): cut from **whatever branch is currently checked out**, pulled fast-forward only, named `story/us-<id>-<short-desc>` (a task or bug: `task/<id>-<short-desc>` or `fix/<id>-<short-desc>`, matching an existing branch in the repo if there is one). Record the branch you cut from as `BASE_BRANCH`.
-3. `S3 BASE`: `BASE = git rev-parse HEAD`. Recorded once and never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
-4. `S4 LEDGER`: create `progress.md` with the header (STATE `RUNNING`, CAP 3, BASE_BRANCH, and TARGET: `release_<env>` for frac-pro-ops, `BASE_BRANCH` for chat-ai). Add `.linqx/` to `.git/info/exclude` automatically if `git check-ignore .linqx` says it isn't ignored. Add a `.gitignore` line only if a ledger file ever gets staged.
+**Setup (once).** The ledger exists from the first step, so every human wait can be saved and resumed.
+1. `S1 REQUEST`: create `LOOP_DIR`, `request.md` (work item ID, the raw request, `Criteria: pending`), the ledger header (`BRANCH`, `BASE`, `BASE_BRANCH`, `TARGET` = `pending`, STATE `RUNNING`, CAP 3), and add `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (add a `.gitignore` line only if a ledger file ever gets staged). Then fill `request.md`: title, acceptance criteria `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, write the questions under "Open questions" and `W1 WAIT` with role `criteria`; the loop starts only once there's a testable criterion.
+2. `S2 BRANCH`: write the exact base branch and work-branch names to `branch-proposal.md`, and `W1 WAIT` with role `branch` for the developer's confirmation (skip if you're already on this work item's branch with a clean tree). Then cut it (never push here) and set `BRANCH` and `BASE_BRANCH` in the header. **frac-pro-ops:** per linqx-branching-strategy section 0 (base `unified_production`), named `<id>-<short-desc>`. **chat-ai** (the loop overrides the strategy): cut from **whatever branch is currently checked out**, pulled fast-forward only, named `story/us-<id>-<short-desc>` (task or bug: `task/<id>-<short-desc>` or `fix/<id>-<short-desc>`, matching an existing branch if there is one).
+3. `S3 BASE`: `BASE = git rev-parse HEAD`. Set once in the header, never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
+4. `S4 HEADER`: set `TARGET` (`release_<env>` for frac-pro-ops, `BASE_BRANCH` for chat-ai) and check that nothing is still `pending`.
 
 **Each pass (N = 1, 2, 3)**
 5. `P0 START`: **re-read the ledger and this section.** N = per-pass lines + 1. If N > 3 → `STOP cap`. Create `pass-N/`.
 6. `P1 BUILDER`: fill and dispatch the Builder brief (pass 2+: includes the previous `fix-plan.md`; after a pause: includes `human-input.md`). Parse its `STATUS` line.
    - `DONE` or `DONE_WITH_CONCERNS` → P2.
    - `BLOCKED` → per-pass line → `STOP blocked`.
-   - `NEEDS_CONTEXT` → `W1 WAIT` with role `builder` and the report's "Questions for the developer".
-7. `P2 GATE`: read the last line of `validation-report.md` (written by `validate.sh`). A missing report or missing `OVERALL` line counts as `FAIL`. Record PASS/FAIL for the ledger. **A script FAIL doesn't skip the Judge**: the Judge still runs so the Diagnoser gets both signals. While Sonar is parked, a Sonar `SKIPPED` is expected: it never fails the script, never blocks a Judge YES and never blocks a pass.
-8. `P3 DIFF`: `HEAD = git rev-parse HEAD`. Write `pass-N/diff.patch` = `git diff BASE..HEAD`.
+   - `NEEDS_CONTEXT` → `W1 WAIT`, role `builder` (the report's "Questions for the developer").
+7. `P2 GATE`: read the last line of `validation-report.md` (written by `validate.sh`). Exit 0 and 1 are quality results. **Exit 2 (bad usage, or a dirty working tree) is not a quality FAIL**: no check ran. A missing report or `OVERALL` line means the script didn't finish, so resume the Builder once in the same pass to commit and re-run; if there's still none, record `FAIL`. Record PASS/FAIL for the ledger. **A script FAIL doesn't skip the Judge**: the Judge still runs so the Diagnoser gets both signals. While Sonar is parked, a Sonar `SKIPPED` is expected: it never fails the script, never blocks a Judge YES and never blocks a pass.
+8. `P3 DIFF`: `HEAD = git rev-parse HEAD`. **The report's `HEAD:` line must equal it**: the script only runs on a clean tree, so the report then describes exactly the commits the Judge will see. On a mismatch, re-run `validate.sh` yourself once (same `--base`, `--out`, `--stacks`) and re-read the result (this edits no code); if it still mismatches or exits 2, record `FAIL`. Write `pass-N/diff.patch` = `git diff BASE..HEAD`.
 9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md`, `diff.patch` and `validation-report.md`. Parse `VERDICT`.
    - **Pass = script `OVERALL: PASS` and Judge `YES`.** Both → write the per-pass line → P5.
    - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 3 → P6.
    - Same, and N = 3 → write the per-pass line with `diagnoser: n/a` → `STOP cap`. **The Diagnoser doesn't run after pass 3.**
-10. `P5 PR`: run the PR step (see below). Append the ledger `PR:` line (a URL, or `pending manual creation`), set STATE `PASSED` → **end**.
+10. `P5 PR`: run the PR step ([references/pr-step.md](references/pr-step.md)): preflight, draft, then `W1 WAIT` (`pr-confirm`: "Raise this PR?"). Append the `PR:` line (a URL, `pending manual creation` or `declined by developer`) and set STATE `PASSED` → **end**.
 11. `P6 DIAGNOSER` (after pass 1 or 2 only): fill and dispatch the Diagnoser brief (after a pause: resume the same Diagnoser with `human-input.md`). Parse `DIAGNOSIS`.
     - `NEEDS_HUMAN` → `W1 WAIT` with role `diagnoser` and fix-plan's `Needs human` questions.
     - `FIXABLE` → write the per-pass line → P0 (next pass).
 
-**Pause (does not consume a pass)**
-12. `W1 WAIT`: set STATE `PAUSED` and WAITING_ON (`builder` or `diagnoser`). Append `Pass N/3: PAUSED <role> | questions: <n>`. Post the questions verbatim to the developer, with the work item, the pass, and the option to answer or end the loop. Then wait; dispatch nothing while paused.
-13. `W2 ANSWER`: when the developer replies:
-    - Save the reply verbatim to `pass-N/human-input.md` (append a timestamped, role-labelled section if it exists).
-    - Append `Pass N/3: HUMAN_INPUT <ISO time, Asia/Calcutta> | role: <role> | decision: <resume|end> | saved: pass-N/human-input.md`.
-    - Then branch on the decision:
-      - `resume` → set STATE `RUNNING`, WAITING_ON `none`. Role `builder` → back to P1 of the **same pass**: re-brief the resumed Builder. Role `diagnoser` → back to P6 of the same pass: re-run the resumed Diagnoser with the answers, aiming for a `FIXABLE` plan, then continue as in step 11.
-      - `end` (the developer says end or stop) → `STOP ended-by-human`.
+**Pause (does not consume a pass).** Every human wait is saved here, in setup and in P5 too. Roles: `builder`, `diagnoser`, `criteria`, `branch`, `pr-confirm`.
+12. `W1 WAIT`: save the questions first (Builder report, `fix-plan.md`, `request.md` "Open questions", `branch-proposal.md` or `pr-draft.md`). Set STATE `PAUSED` and WAITING_ON to the role, append `<Setup|Pass N/3>: PAUSED <role> | questions: <n>`, post the questions verbatim (work item, pass, and the option to answer or end the loop), then wait. Dispatch nothing.
+13. `W2 ANSWER`: save the reply verbatim to `pass-N/human-input.md` (setup waits: `setup-input.md`), append the `HUMAN_INPUT` line with `decision` `resume` or `end` (`pr-confirm`: `yes` or `no`), then:
+    - `resume` or `yes` → STATE `RUNNING`, WAITING_ON `none`, and continue the state that raised the wait: `builder` → P1 of the same pass (re-brief the resumed Builder); `diagnoser` → P6 of the same pass (aim for a `FIXABLE` plan, then step 11); `criteria` → S1; `branch` → S2; `pr-confirm` → PR step 5.
+    - `no` (`pr-confirm` only) → `PR: declined by developer`, STATE `PASSED`.
+    - `end` → `STOP ended-by-human`.
 
 **Stop (terminal)**
-14. `STOP <reason>` (reason: `cap`, `blocked`, `ended-by-human`): set STATE `STOPPED` and STOP_REASON, append the `STOPPED:` line, send the exhaustion report. No PR, no push, no further pass, and don't rule on open findings yourself.
+14. `STOP <reason>` (reason: `cap`, `blocked`, `ended-by-human`; `pass: 0` if it happens in setup): set STATE `STOPPED` and STOP_REASON, append the `STOPPED:` line, send the exhaustion report. No PR, no push, no further pass, and don't rule on open findings yourself.
 
 **How the loop ends:** a pass (`PASSED` after P5), 3 failed passes (`cap`, straight from P4 of pass 3), a Builder `BLOCKED`, or the developer ending it during a pause. A Builder `NEEDS_CONTEXT` or a Diagnoser `NEEDS_HUMAN` **pauses** the loop; it never stops it.
 
@@ -125,13 +124,15 @@ Before each state, append a marker line to the ledger: `Setup > <STATE>` or `Pas
 
 ```mermaid
 flowchart TD
-  S[Setup: request, branch, BASE, ledger] --> P0[P0 re-read ledger, N = lines + 1]
+  S[Setup: ledger, request, branch, BASE] -->|questions| W
+  S --> P0[P0 re-read ledger, N = lines + 1]
   P0 -->|N > 3| X[STOP cap]
   P0 --> B[P1 Builder]
   B -->|BLOCKED| XB[STOP blocked]
   B -->|NEEDS_CONTEXT| W[W1 WAIT: ask developer]
   B -->|DONE*| G[P2 gate] --> D[P3 diff BASE..HEAD] --> J[P4 fresh Judge]
   J -->|pass: YES and script PASS| PR[P5 PR step] --> OK[PASSED]
+  PR -->|raise this PR?| W
   J -->|no pass, N < 3| DG[P6 Diagnoser]
   J -->|no pass, N = 3| X
   DG -->|NEEDS_HUMAN| W
@@ -139,6 +140,9 @@ flowchart TD
   W --> A[W2 answer saved]
   A -->|resume, builder| B
   A -->|resume, diagnoser| DG
+  A -->|resume, criteria or branch| S
+  A -->|yes| PR
+  A -->|no| OK
   A -->|end| XE[STOP ended-by-human]
 ```
 
@@ -151,23 +155,13 @@ Send to the developer, and keep the same facts in the ledger's `STOPPED:` line:
 4. Branch state: branch, BASE, HEAD, `git log --oneline BASE..HEAD`, uncommitted changes yes/no, pushed: no.
 5. What wasn't done (no PR, nothing pushed) and what would let the developer carry on.
 
-## PR step (P5, only when the script passed and the Judge said YES)
-
-**You** (the parent) run it, with no separate model call. `scripts/pr-preflight.sh` does the checks and the push. The PR goes **from the work branch into `release_<env>`** (frac-pro-ops) or **into `BASE_BRANCH`**, the branch it was cut from (chat-ai has no `release_*`/`unified_*` flow).
-1. **Preflight.** Run `pr-preflight.sh --work-item --repo --source --base --loop-dir` plus `--target-env <qa|uat|preprod>` (frac-pro-ops) or `--base-branch <BASE_BRANCH>` (chat-ai). It verifies the latest `judge-report.md` says `OVERALL: YES` and the same pass's `validation-report.md` says `OVERALL: PASS` (else exit 3: stop and report), works out the target (frac-pro-ops `release_<env>`; chat-ai `BASE_BRANCH`), and prints JSON (source, target, commits, files, remote, compare URL, notes). It pushes nothing, creates no PR, and makes no model or ADO call.
-2. **Write the PR yourself** from `request.md`, `diff.patch` and the Judge report, and save it to `LOOP_DIR/pr-draft.md`. Title: `AB#<id> <short title>`. Description: one line per `AC` saying where it is met (file and function, from the Judge's evidence), then the validation summary (the script's `OVERALL` line, the checks that ran, and that Sonar was skipped while parked), then the linked work item.
-3. **Ask the developer, every time:** "Raise this PR?" Show the title, the description, the source and the target, and say that a yes also pushes the feature branch (never forced). Wait for the answer. (This one yes covers branching-strategy section 7's push and PR confirmations.)
-4. **No** → append `PR: declined by developer | source: <branch> | target: <branch|none> | recorded: <time>`, set STATE `PASSED`, and stop. Nothing is pushed.
-5. **Yes** → re-run the preflight with `--push`. Then, if the ADO MCP connector is configured, create the PR through it, linking the work item, and append `PR: <url> | opened: <time>` straight away. After a context loss at P5, check the ADO MCP for an existing PR from the source branch before creating one.
-6. **Yes, but no ADO MCP**: stop with the title, description, source and target and the compare URL ready to paste. Ask the developer to create the PR or to hook up the ADO MCP. Append `PR: pending manual creation | ...` and set STATE `PASSED`.
-
 ## Resuming after context loss
 
 If you lose context, or the developer asks to resume, rebuild state **from the ledger alone** (resume algorithm in [references/progress-file.md](references/progress-file.md)), not from memory or chat. In short:
 1. Validate the ledger (that spec's validation rules). If it's missing or corrupt, stop and ask. Never rebuild it from the `pass-N/` folders alone.
-2. Check out BRANCH and confirm BASE is still an ancestor of HEAD.
+2. Check out BRANCH and confirm BASE is still an ancestor of HEAD (skip while they're still `pending`).
 3. `PASSED` or `STOPPED` → nothing to resume. Report the outcome.
-4. `PAUSED` → you're still waiting. If no `HUMAN_INPUT` line follows the last `PAUSED` line, re-post the same questions and keep waiting. If one does, carry on from `W2 ANSWER` (resume or end).
+4. `PAUSED` → you're still waiting, whatever WAITING_ON says (`builder`, `diagnoser`, `criteria`, `branch`, `pr-confirm`). If no `HUMAN_INPUT` line follows the last `PAUSED` line, re-post the saved questions (for `pr-confirm`, re-ask from `pr-draft.md`) and keep waiting. If one does, carry on from `W2 ANSWER`.
 5. `RUNNING` → N = per-pass lines + 1. The last `Pass N/3 > <STATE>` marker says where you were. Redo that state from its start, because a half-finished state's outputs can't be trusted.
 6. Re-read the state machine and the template before dispatching.
 
@@ -179,7 +173,7 @@ Every role runs on `auto`. Set `auto` explicitly on each sub-agent you dispatch.
 
 - Never edit code, tests or config. Never edit a sub-agent's report or soften a Judge NO.
 - Never tell the Judge what not to flag, and never give it the Builder's report.
-- Never push, merge or create a PR without the developer's yes at P5 step 3 (and the other confirmations in linqx-branching-strategy section 7).
+- Never push, merge or create a PR without the developer's yes in the PR step (references/pr-step.md, step 3) (and the other confirmations in linqx-branching-strategy section 7).
 - Never change ADO state outside the confirmed PR step. Never create or change ADO service hooks.
 - Never print or store a token or PAT in briefs, reports, the ledger or chat.
 
@@ -187,9 +181,5 @@ Every role runs on `auto`. Set `auto` explicitly on each sub-agent you dispatch.
 
 - **Sonar is parked** pending Rishabh's token (no server, scanner, token or SonarCloud work until then). `validate.sh` reports S1 as SKIPPED, which never blocks a YES or a pass. The severity gate to implement later is documented in `validate.sh`. Findings so far: [references/local-sonar.md](references/local-sonar.md).
 - The loop overrides linqx-branching-strategy (which wasn't edited): frac-pro-ops PRs the work branch into `release_<env>` (the strategy merges there, then PRs `release_*` → `unified_*`); chat-ai cuts from the checked-out branch and PRs back into it (the strategy says cut from QA and confirm targets with the tech lead).
-- Human waits with no ledger state: S1 questions, the S2 confirmation (before the ledger exists), and the P5 "raise this PR?" question.
-- The hook is tested on Linux and macOS (bash 3.2, BSD sed) but not yet in a live Cursor session (path resolution, gate text arriving, sub-agent sessions).
-- Validation vs diff: `validate.sh` lists changed files from `BASE..HEAD` but tests run on the working tree, and nothing checks that the report's HEAD equals the HEAD of `diff.patch`. Report integrity rests on the brief.
-- Check IDs repeat across projects (J1/J2 for two services).
+- The hook fired in the Cursor CLI (`--plugin-dir`) and is tested on Linux and macOS (bash 3.2, BSD sed). Not yet tried through a marketplace install in the Cursor app, or for sub-agent sessions.
 - After a pause, the per-pass line's fields must be rebuilt from the reports; a second `NEEDS_HUMAN` in one pass isn't spelled out.
-- Cross-skill links assume this repo's layout; no defined way to learn the `{{VALIDATE_SH}}` install path.

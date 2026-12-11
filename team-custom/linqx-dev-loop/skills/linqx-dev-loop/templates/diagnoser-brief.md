@@ -39,7 +39,7 @@ You are the **Diagnoser** sub-agent in the linqx-dev-loop. Pass {{PASS}} did not
 | `environment-tooling` | the check couldn't run or failed for reasons outside the code (e.g. a missing tool or `node_modules`, a broken build tool; later, Sonar not reachable) | needs a human or a setup fix; the Builder can't fix it |
 | `spec-ambiguity` | the criterion can be read two ways, or conflicts with another | needs a human to decide |
 
-3. **Spot repeats.** Compare against `{{PRIOR_PASS_LINES}}` and the earlier fix plans. A failure **repeats** if the same `AC` id or validation ID failed in an earlier pass, or the earlier fix plan already had an item for it. For each repeat:
+3. **Spot repeats.** Compare against `{{PRIOR_PASS_LINES}}` and the earlier fix plans. A failure **repeats** if the same `AC` id or validation ID (with its project) failed in an earlier pass, or the earlier fix plan already had an item for it. For each repeat:
    - If the earlier fix was tried as planned and still failed, **escalate**: don't send the same fix again. Propose a different approach (class it `wrong-approach`), or, if no code-level alternative is sound, say it needs a human.
    - If the Builder skipped or only partly did the earlier item (see its report's "Fix plan items"), restate the item more precisely and mark it `REPEAT`.
 4. **Decide the outcome.**
@@ -58,13 +58,13 @@ DIAGNOSIS: FIXABLE|NEEDS_HUMAN
 | Ref | Class | Repeat | Root cause (one line) |
 |---|---|---|---|
 | AC2 | incomplete-implementation | no | <...> |
-| validation:A1 | test-validation-failure | yes (pass 1) | <...> |
+| validation:A1[ui] | test-validation-failure | yes (pass 1) | <...> |
 
 ## Fix items (in order; the Builder does them in this order)
-1. Ref: <AC id | validation ID> [REPEAT] [ESCALATED]
+1. Ref: <AC id | validation ID with its project, e.g. J2[services/invoice-svc]> [REPEAT] [ESCALATED]
    change: <what to change, concretely>
    files: <path>, <path>
-   expected evidence: <what the Judge should then find: file/function behaviour in the diff, or validation:<ID> PASS>
+   expected evidence: <what the Judge should then find: file/function behaviour in the diff, or validation:<ID[project]> PASS>
 2. ...
 
 ## Do not change

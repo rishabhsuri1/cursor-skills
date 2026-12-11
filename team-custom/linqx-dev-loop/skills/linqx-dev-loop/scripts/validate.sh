@@ -17,7 +17,15 @@
 # Result values: PASS, FAIL, SKIPPED (the project has no such check: doesn't fail OVERALL),
 #                NOT_RUN (the check exists but couldn't run: fails OVERALL, never counts as a pass).
 # OVERALL is FAIL if any check is FAIL or NOT_RUN, or if no check passed at all (nothing verified).
-# Exit code: 0 = PASS, 1 = FAIL, 2 = bad usage.
+# Exit code: 0 = PASS, 1 = FAIL (a quality result), 2 = bad usage or a dirty working tree (no check ran,
+#            so this is NOT a quality FAIL: fix the usage or commit, then re-run).
+#
+# The tree must be clean: the script refuses (exit 2) if there are tracked changes or untracked files
+# that aren't ignored, so it validates exactly the committed HEAD that the Judge's diff.patch shows.
+# .linqx/ and the --out folder are ignored for this check. The report records HEAD.
+#
+# Check IDs are qualified with the project so they are unique across services: J1[services/invoice-svc];
+# a project at the repo root is written J1[root].
 #
 # Requirements: bash, git, python3 (stdlib only). Optional: timeout, mvn/gradle (or wrappers),
 # pytest, mypy, node + the project's node_modules (npx runs with --no-install, never downloads).
@@ -27,7 +35,7 @@
 # the Angular test command), LINQX_SONAR_ENABLED (default off; see the stub).
 set -euo pipefail
 
-usage() { sed -n '2,25p' "$0" >&2; exit 2; }
+usage() { sed -n '2,33p' "$0" >&2; exit 2; }
 
 base="" out="" stacks_arg=""
 while [ $# -gt 0 ]; do
@@ -46,6 +54,26 @@ base_sha="$(git rev-parse --verify "${base}^{commit}" 2>/dev/null)" || { echo "u
 head_sha="$(git rev-parse HEAD)"
 mkdir -p "$out/logs"
 out="$(cd "$out" && pwd)"
+
+# Refuse a dirty tree (tracked changes, or untracked files that aren't ignored), apart from .linqx/ and --out.
+out_rel=""
+case "$out/" in "$root"/*) out_rel="${out#"$root"/}" ;; esac
+dirty=""
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  path="${line:3}"
+  case "$path" in .linqx|.linqx/*) continue ;; esac
+  if [ -n "$out_rel" ]; then case "$path" in "$out_rel"|"$out_rel"/*) continue ;; esac; fi
+  dirty="$dirty  $path"$'\n'
+done < <(git status --porcelain --untracked-files=all)
+if [ -n "$dirty" ]; then
+  {
+    echo "validate.sh: refusing to run on a dirty working tree (exit 2: no check ran, this is not a quality FAIL)."
+    echo "Commit your changes first (.linqx/ and the --out folder are ignored). Uncommitted or untracked:"
+    printf '%s' "$dirty" | head -n 10
+  } >&2
+  exit 2
+fi
 
 timeout_s="${LINQX_CHECK_TIMEOUT:-1800}"
 tmo=()
@@ -85,14 +113,16 @@ esc() { printf '%s' "$1" | tr '|\n' '/ ' | cut -c1-150; }
 # record <section: tc|test> <id> <project> <command string> <result> <exit> <summary> [log]
 record() {
   local sec="$1" id="$2" proj="$3" cmd="$4" res="$5" code="$6" sum="$7" log="${8:-}"
-  local row
-  row="| $id | $(esc "$proj") | \`$(esc "$cmd")\` | $code | $res | $(esc "$sum") |"
+  local row projq="$proj" qid
+  [ "$proj" = . ] && projq=root
+  qid="${id}[$(esc "$projq")]"
+  row="| $qid | $(esc "$proj") | \`$(esc "$cmd")\` | $code | $res | $(esc "$sum") |"
   if [ "$sec" = tc ]; then tc_rows="$tc_rows$row"$'\n'; else test_rows="$test_rows$row"$'\n'; fi
   case "$res" in
     PASS) pass_count=$((pass_count + 1)) ;;
     FAIL) fail_count=$((fail_count + 1)); [ "$sec" = tc ] && tc_failed=1
           if [ -n "$log" ] && [ -f "$log" ]; then
-            excerpts="$excerpts"$'\n'"### $id $proj"$'\n''```'$'\n'"$(tail -n 40 "$log")"$'\n''```'$'\n'
+            excerpts="$excerpts"$'\n'"### $qid"$'\n''```'$'\n'"$(tail -n 40 "$log")"$'\n''```'$'\n'
           fi ;;
     NOT_RUN) notrun_count=$((notrun_count + 1)) ;;
   esac

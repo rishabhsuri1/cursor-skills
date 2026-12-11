@@ -9,6 +9,7 @@
 #
 # Dependency-free (bash 3.2 and BSD sed compatible: bash builtins and sed only), no network,
 # no files written, prints only JSON on stdout. Cloud agents are out of scope.
+# The injected context also names the plugin's absolute path (LINQX_DEV_LOOP_ROOT).
 # Input (stdin): {"session_id": "...", "is_background_agent": bool, "composer_mode": "agent|ask|edit",
 #                 optionally "workspace_roots": ["/path", ...]}
 # Output (stdout): {"additional_context": "..."} or {} to do nothing.
@@ -94,7 +95,18 @@ done <<EOF
 $roots
 EOF
 
+# Where this plugin lives, so the parent can fill {{VALIDATE_SH}} and the preflight path (SKILL.md, "Placeholders").
+plugin_root="${CURSOR_PLUGIN_ROOT:-}"
+if [ -z "$plugin_root" ] || [ ! -d "$plugin_root/skills/linqx-dev-loop" ]; then
+  plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)"
+fi
 ctx="$gate"
+if [ -d "$plugin_root/skills/linqx-dev-loop/scripts" ]; then
+  ctx="$ctx
+<LINQX-DEV-LOOP-PATHS>
+LINQX_DEV_LOOP_ROOT=$plugin_root; scripts at $plugin_root/skills/linqx-dev-loop/scripts/ (validate.sh, pr-preflight.sh)
+</LINQX-DEV-LOOP-PATHS>"
+fi
 if [ -n "$notes" ]; then
   ctx="$ctx
 <LINQX-DEV-LOOP-STATE>$notes
