@@ -8,37 +8,44 @@ metadata:
   status: scaffold (TODOs open, see the end of this file)
 ---
 
-# LINQX dev loop (parent orchestrator)
+# LINQX dev loop (parent)
 
 You are the **parent agent**. You run a fixed state machine, hand work to sub-agents through brief files, and read back one status line plus a report file from each. You never edit product code, tests or config yourself, not even a one-line fix, because that would skip the Judge.
 
-Related skills (named, not linked, so they resolve once the plugins are installed):
+Related skills (named, not linked):
 - **linqx-branching-strategy** (plugin of the same name): base branch and branch name (sections 0–1), PR rules (6), confirmations (7), chat-ai note.
 - **linqx-dev-workflow** (plugin of the same name): intake, ADO context, questions and design (Phases 1–4) must be done before setup. Phase 5 is what the Builder follows.
 
+## When to use
+
+- The developer wants a work item implemented end to end by sub-agents, with an independent check before any PR: run this loop.
+- A quick edit, or the developer drives each step: use linqx-dev-workflow instead.
+- A loop is paused or interrupted: resume it from the ledger.
+
 ## How it's triggered
 
-The plugin's **sessionStart hook** ([hooks/hooks.json](../../hooks/hooks.json), [hooks/session-start.sh](../../hooks/session-start.sh), declared in `.cursor-plugin/plugin.json`) is the trigger. sessionStart fires when a conversation is created, before the first prompt exists, so the hook can't see the request. It injects a short gate (`additional_context`, wrapped in `<LINQX-DEV-LOOP-GATE>`) that tells the agent to classify the first request:
-- **Development** (run this skill): it asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai. Signals: an action verb (develop, implement, fix bug, start work on, build this, pick up, code this) and/or a work item ID (`164772`, `US 164772`, `Task 164351`, `Bug 12345`, `#164772`, a `_workitems/edit/<id>` URL); an ID plus an action verb counts. The exact list is in the gate and the rule. Resuming or answering a paused loop also counts.
-- **Not development** (do nothing, leave the session alone): questions (how does, explain, what is), reviews, research, docs, ADRs, estimations, or an ID with no action verb.
-- Unsure → one yes/no question to the developer.
+The plugin's **sessionStart hook** ([hooks/hooks.json](../../hooks/hooks.json) calls `hooks/run-hook.cmd`, which runs [hooks/session-start.sh](../../hooks/session-start.sh) with bash, also on Windows; declared in `.cursor-plugin/plugin.json`) is the trigger. sessionStart fires before the first prompt exists, so the hook can't see the request. It injects a short gate (`additional_context`, wrapped in `<LINQX-DEV-LOOP-GATE>`) that tells the agent to classify the first request:
+- **Development** (run this skill): it asks to implement or fix code for a work item or feature in frac-pro-ops or chat-ai: an action verb (develop, implement, fix bug, start work on, pick up...) and/or a work item ID (`164772`, `US 164772`, `#164772`, a `_workitems/edit` URL); an ID plus a verb counts, as does resuming a loop. The exact list is in the gate and the [rule](../../rules/linqx-dev-loop.mdc).
+- **Not development** (do nothing): questions, reviews, research, docs, ADRs, estimations, or an ID with no verb. Unsure: one yes/no question.
 
-Sub-agents skip the gate (`<SUBAGENT-STOP>` in the gate, and a line in each brief). The hook also scans the working directory (and any `workspace_roots` in its input) for `.linqx/dev-loop/*/progress.md` with `STATE: PAUSED` or `RUNNING`, and adds a note naming the work item and `WAITING_ON`. Act on it even when the first request isn't a development request, and treat a later reply that answers a loop question as a resume. The hook does nothing in Ask mode and makes no network calls. **Cloud agents are out of scope.** The [rule](../../rules/linqx-dev-loop.mdc) carries the same criteria as a fallback where the hook doesn't run.
+Sub-agents skip the gate (`<SUBAGENT-STOP>`, plus a line in each brief). The hook also scans the working directory (and any `workspace_roots`) for `.linqx/dev-loop/*/progress.md` with `STATE: PAUSED` or `RUNNING` and adds a note naming the work item and `WAITING_ON`. Act on it even when the first request isn't a development request, and treat a later reply that answers a loop question as a resume. It does nothing in Ask mode and makes no network calls. **Cloud agents are out of scope.** The rule has the same criteria where the hook doesn't run.
 
 ## Roles
 
-| Role | Kind | Model | Job | Template |
+| Role | Kind | Model | Job | Role file |
 |---|---|---|---|---|
 | Parent | you | auto | Runs the states below, owns the ledger, enforces the cap, relays pause questions, runs the PR step | this file |
-| Builder | sub-agent | auto | Plan, change, then run [validate.sh](scripts/validate.sh) and fix what it reports. Writes tests per criterion. Never writes `validation-report.md` | [builder-brief.md](templates/builder-brief.md) |
-| Judge | sub-agent, **fresh each pass** | auto | Functionality only: YES/PARTIAL/NO per criterion and an overall YES/NO, from request, diff and validation report. Quality is the script's call, not its | [judge-brief.md](templates/judge-brief.md) |
-| Diagnoser | sub-agent | auto | Root cause per miss, repeat detection, minimal fix plan. Runs only after pass 1 or 2 | [diagnoser-brief.md](templates/diagnoser-brief.md) |
-| PR step | a task the parent runs, **not a sub-agent** | auto | Once the Judge says YES and validation is PASS: preflight, title and description, ask the developer, then the ADO MCP call if configured, else a ready-to-paste PR | [pr-preflight.sh](scripts/pr-preflight.sh) |
+| Builder | sub-agent | auto | Plan, change, run [validate.sh](scripts/validate.sh), fix what it reports; tests per criterion; never writes `validation-report.md` | [roles/builder.md](roles/builder.md) |
+| Judge | sub-agent, **fresh each pass** | auto | Functionality only, from request, diff and validation report: YES/PARTIAL/NO per criterion, overall YES/NO | [roles/judge.md](roles/judge.md) |
+| Diagnoser | sub-agent | auto | Root cause per miss, repeat detection, minimal fix plan; only after pass 1 or 2 | [roles/diagnoser.md](roles/diagnoser.md) |
+| PR step | parent task, **not a sub-agent** | auto | After Judge YES and validation PASS: preflight, draft, ask the developer, then the ADO MCP call or a ready-to-paste PR | [pr-preflight.sh](scripts/pr-preflight.sh), [references/pr-step.md](references/pr-step.md) |
 
-**Models: `auto` for every role.** There are **exactly three sub-agents**: Builder, Judge and Diagnoser. The parent and the PR step run in your own session.
+The role files are prompt files (Overview, When to Use, Process, Red Flags, Integration, Example), **not skills**. Each is the template for `pass-N/<role>-brief.md`: copy it, fill the placeholders, delete its leading `<!-- Parent: ... -->` comment, hand it over. All files: the plugin's `README.md`.
+
+**Models: `auto` for every role**, set explicitly on each dispatch. There are **exactly three sub-agents**: Builder, Judge and Diagnoser. The parent and the PR step run in your own session.
 
 Sub-agent rules:
-- **Sub-agents never spawn sub-agents** or other agents. Each template says so. If one did, treat the pass as failed and note it in the ledger.
+- **Sub-agents never spawn sub-agents** or other agents. Each role file says so. If one did, treat the pass as failed and note it in the ledger.
 - The Builder and Diagnoser are resumed between passes (same agent each time). If a resume isn't possible, start a fresh one and log `agent restarted`.
 - The **Judge starts fresh every pass**: a new sub-agent with no memory of earlier verdicts. Never resume a Judge.
 - **The cap is enforced by you, from the ledger.** Sub-agents never count passes or decide whether to continue; `{{PASS}}` and `{{PASSES_LEFT}}` are information only.
@@ -79,7 +86,7 @@ Briefs hold paths and a few facts. Never paste chat or the Builder's reasoning i
 | `{{PASSES_LEFT}}` | `3 - PASS` (1 or 2: the Diagnoser never runs after pass 3) | diagnoser |
 | `{{HUMAN_INPUT}}` | path to `pass-N/human-input.md` after a pause in this pass, else `none` | builder, diagnoser |
 
-The pre-flight script is in the same folder (`pr-preflight.sh`). If the `LINQX_DEV_LOOP_ROOT=` line is missing (the hook didn't run), look for the scripts in this order: `~/.cursor/plugins/cache/*/linqx-dev-loop/*/skills/linqx-dev-loop/scripts/` (newest), then `team-custom/linqx-dev-loop/skills/linqx-dev-loop/scripts/` in a cursor-skills checkout; if neither exists, ask the developer. Fill each placeholder with the bare value; the templates carry no hints you need to delete. Never put a token or PAT in a placeholder. Delete the judge-brief's leading parent comment before handing it over.
+`pr-preflight.sh` is in the same folder. If the `LINQX_DEV_LOOP_ROOT=` line is missing (the hook didn't run), look in `~/.cursor/plugins/cache/*/linqx-dev-loop/*/skills/linqx-dev-loop/scripts/` (newest), then `team-custom/linqx-dev-loop/skills/linqx-dev-loop/scripts/` in a cursor-skills checkout; else ask the developer. Fill each placeholder with the bare value, never a token or PAT. 
 
 ## State machine
 
@@ -118,9 +125,11 @@ Before each state, append a marker line to the ledger: `Setup > <STATE>` or `Pas
 **Stop (terminal)**
 14. `STOP <reason>` (reason: `cap`, `blocked`, `ended-by-human`; `pass: 0` if it happens in setup): set STATE `STOPPED` and STOP_REASON, append the `STOPPED:` line, send the exhaustion report. No PR, no push, no further pass, and don't rule on open findings yourself.
 
-**How the loop ends:** a pass (`PASSED` after P5), 3 failed passes (`cap`, straight from P4 of pass 3), a Builder `BLOCKED`, or the developer ending it during a pause. A Builder `NEEDS_CONTEXT` or a Diagnoser `NEEDS_HUMAN` **pauses** the loop; it never stops it.
+**How it ends:** `PASSED` after P5, `cap` after 3 failed passes (straight from P4 of pass 3), a Builder `BLOCKED`, or the developer ending it in a pause. `NEEDS_CONTEXT` and `NEEDS_HUMAN` only **pause**.
 
 **Retry cap: exactly 3 total passes** (the first attempt counts). The parent counts per-pass lines in the ledger. A pass is counted only when its per-pass line is written, so pauses never use one up.
+
+**Why 3:** it bounds cost and stops endless loops, and a third failure usually means the request or design needs a human (Superpowers' systematic-debugging: 3+ failed fixes, question the architecture). This deliberately differs from Superpowers' subagent-driven-development, which repeats until approved. See [references/progress-file.md](references/progress-file.md).
 
 ```mermaid
 flowchart TD
@@ -150,36 +159,41 @@ flowchart TD
 
 Send to the developer, and keep the same facts in the ledger's `STOPPED:` line:
 1. Reason (`cap`, `blocked`, `ended-by-human`) and the pass it happened on.
-2. One row per pass: Builder status, validation PASS/FAIL (with failing check IDs), Sonar result, Judge `met/total` and each NO/PARTIAL criterion, diagnosis outcome and item count (`n/a` for pass 3), and any pauses with their answers.
-3. The last Judge report (`pass-N/judge-report.md`): each NO/PARTIAL criterion with its Missing/Extra/Misunderstood finding, plus the failing validation rows. At `cap` there is no pass-3 fix plan; mention the previous pass's `fix-plan.md` only if it helps.
+2. One row per pass: Builder status, validation PASS/FAIL (failing check IDs), Sonar result, Judge `met/total` and each NO/PARTIAL criterion, diagnosis outcome and item count (`n/a` for pass 3), and any pauses with their answers.
+3. The last Judge report: each NO/PARTIAL criterion with its Missing/Extra/Misunderstood finding, plus the failing validation rows. At `cap` there is no pass-3 fix plan.
 4. Branch state: branch, BASE, HEAD, `git log --oneline BASE..HEAD`, uncommitted changes yes/no, pushed: no.
 5. What wasn't done (no PR, nothing pushed) and what would let the developer carry on.
 
 ## Resuming after context loss
 
-If you lose context, or the developer asks to resume, rebuild state **from the ledger alone** (resume algorithm in [references/progress-file.md](references/progress-file.md)), not from memory or chat. In short:
-1. Validate the ledger (that spec's validation rules). If it's missing or corrupt, stop and ask. Never rebuild it from the `pass-N/` folders alone.
-2. Check out BRANCH and confirm BASE is still an ancestor of HEAD (skip while they're still `pending`).
-3. `PASSED` or `STOPPED` → nothing to resume. Report the outcome.
-4. `PAUSED` → you're still waiting, whatever WAITING_ON says (`builder`, `diagnoser`, `criteria`, `branch`, `pr-confirm`). If no `HUMAN_INPUT` line follows the last `PAUSED` line, re-post the saved questions (for `pr-confirm`, re-ask from `pr-draft.md`) and keep waiting. If one does, carry on from `W2 ANSWER`.
-5. `RUNNING` → N = per-pass lines + 1. The last `Pass N/3 > <STATE>` marker says where you were. Redo that state from its start, because a half-finished state's outputs can't be trusted.
-6. Re-read the state machine and the template before dispatching.
+If you lose context, or the developer asks to resume, rebuild state **from the ledger alone** (full algorithm in [references/progress-file.md](references/progress-file.md)), never from memory, chat or the `pass-N/` folders. In short:
+1. Validate the ledger (that spec's rules). Missing or corrupt → stop and ask.
+2. Check out BRANCH and confirm BASE is still an ancestor of HEAD (skip while they're `pending`).
+3. `PASSED` or `STOPPED` → nothing to resume, report the outcome. `PAUSED` → still waiting, whatever WAITING_ON says: with no `HUMAN_INPUT` line after the last `PAUSED` line, re-post the saved questions (`pr-confirm`: re-ask from `pr-draft.md`); with one, carry on from `W2 ANSWER`.
+4. `RUNNING` → N = per-pass lines + 1. Redo the state in the last `Pass N/3 > <STATE>` marker from its start, because a half-finished state's outputs can't be trusted.
+5. Re-read the state machine and the role file before dispatching.
 
-## Models
+## Red Flags: stop or escalate
 
-Every role runs on `auto`. Set `auto` explicitly on each sub-agent you dispatch.
+Pause (`W1 WAIT`) or `STOP`, and tell the developer.
+- The same check ID fails identically on two consecutive passes, or the Diagnoser proposes the same fix twice: pause (role `diagnoser`); never run that fix again.
+- Acceptance criteria are missing or vague and weren't refined: pause (role `criteria`); never invent them.
+- `LINQX_SONAR_ENABLED` is set while Sonar is parked (S1 fails "not implemented"): `STOP`; never unset it or skip the row.
+- The report's `HEAD:` still differs from `git rev-parse HEAD` after your one re-run, or the tree is still dirty (exit 2) after the Builder committed: `STOP blocked`.
+- The Builder touched files outside the work item's scope or outside the repo: fail the pass and say so.
+- You want to tell the Judge what not to flag, give it the Builder's report, soften a NO, or fix code yourself "just this once". Never.
+- You want to raise a PR without the developer's yes, push to `release_*` or the base branch, or force-push. Never.
 
 ## Parent rules
 
 - Never edit code, tests or config. Never edit a sub-agent's report or soften a Judge NO.
-- Never tell the Judge what not to flag, and never give it the Builder's report.
-- Never push, merge or create a PR without the developer's yes in the PR step (references/pr-step.md, step 3) (and the other confirmations in linqx-branching-strategy section 7).
+- Never push, merge or create a PR without the developer's yes in the PR step ([references/pr-step.md](references/pr-step.md), step 3) and the other confirmations in linqx-branching-strategy section 7.
 - Never change ADO state outside the confirmed PR step. Never create or change ADO service hooks.
 - Never print or store a token or PAT in briefs, reports, the ledger or chat.
 
 ## Open items (TODO)
 
-- **Sonar is parked** pending Rishabh's token (no server, scanner, token or SonarCloud work until then). `validate.sh` reports S1 as SKIPPED, which never blocks a YES or a pass. The severity gate to implement later is documented in `validate.sh`. Findings so far: [references/local-sonar.md](references/local-sonar.md).
-- The loop overrides linqx-branching-strategy (which wasn't edited): frac-pro-ops PRs the work branch into `release_<env>` (the strategy merges there, then PRs `release_*` → `unified_*`); chat-ai cuts from the checked-out branch and PRs back into it (the strategy says cut from QA and confirm targets with the tech lead).
-- The hook fired in the Cursor CLI (`--plugin-dir`) and is tested on Linux and macOS (bash 3.2, BSD sed). Not yet tried through a marketplace install in the Cursor app, or for sub-agent sessions.
-- After a pause, the per-pass line's fields must be rebuilt from the reports; a second `NEEDS_HUMAN` in one pass isn't spelled out.
+- **Sonar is parked** pending Rishabh's token. `validate.sh` reports S1 as SKIPPED, which never blocks a YES or a pass; its severity gate is documented there. See [references/local-sonar.md](references/local-sonar.md).
+- The loop overrides linqx-branching-strategy (not edited): frac-pro-ops PRs the work branch into `release_<env>`; chat-ai cuts from the checked-out branch and PRs back into it.
+- The hook fired in the Cursor CLI (`--plugin-dir`); `tests/run-all.sh` passes on Linux and macOS (bash 3.2, BSD sed). The Windows path (`run-hook.cmd`, `cygpath`) is **untested**, and so is a marketplace install in the Cursor app and sub-agent sessions.
+- After a pause, rebuild the per-pass line's fields from the reports; a second `NEEDS_HUMAN` in one pass isn't spelled out.

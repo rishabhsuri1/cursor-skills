@@ -76,7 +76,7 @@ if [ -n "$dirty" ]; then
 fi
 
 timeout_s="${LINQX_CHECK_TIMEOUT:-1800}"
-tmo=()
+tmo=()   # empty when there is no `timeout` (stock macOS): expand it as "${tmo[@]+"${tmo[@]}"}" so bash 3.2 + set -u is fine
 if command -v timeout >/dev/null 2>&1; then tmo=(timeout "$timeout_s"); fi
 
 changed="$(git diff --name-only --diff-filter=ACMR "$base_sha..HEAD")"
@@ -135,7 +135,7 @@ run_check() {
   if [ "$sec" = test ] && [ "$tc_failed" = 1 ]; then
     record "$sec" "$id" "$proj" "$*" NOT_RUN "-" "typecheck failed"; return
   fi
-  ( cd "$root/$dir" && "${tmo[@]}" "$@" ) >"$log" 2>&1 || code=$?
+  ( cd "$root/$dir" && "${tmo[@]+"${tmo[@]}"}" "$@" ) >"$log" 2>&1 || code=$?
   local last; last="$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 || true)"
   if [ -n "${skip_exit:-}" ] && [ "$code" -eq "$skip_exit" ]; then record "$sec" "$id" "$proj" "$*" SKIPPED "$code" "${last:-no tests}"
   elif [ "$code" -eq 0 ]; then record "$sec" "$id" "$proj" "$*" PASS 0 "${last:-ok}"

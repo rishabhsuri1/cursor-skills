@@ -4,7 +4,7 @@ The ledger is the loop's memory. The parent writes it as the loop runs, so the l
 
 ## 1. Location and ignore
 
-- Path: `.linqx/dev-loop/<work-item>/progress.md` in the working repo (frac-pro-ops or chat-ai). `<work-item>` is the bare ADO ID, e.g. `.linqx/dev-loop/164772/`. This folder is `LOOP_DIR` in SKILL.md and the templates.
+- Path: `.linqx/dev-loop/<work-item>/progress.md` in the working repo (frac-pro-ops or chat-ai). `<work-item>` is the bare ADO ID, e.g. `.linqx/dev-loop/164772/`. This folder is `LOOP_DIR` in SKILL.md and the role files.
 - Never committed or pushed. At `S1 REQUEST` (the first thing the loop does) the parent adds `.linqx/` to `.git/info/exclude` automatically if `git check-ignore .linqx` says it isn't ignored (decided: `.git/info/exclude`, local to the clone). Only if a ledger file ever shows up staged (`git diff --cached --name-only` lists `.linqx/`) does the parent unstage it and add a `.linqx/` line to `.gitignore`, which then goes through the normal commit with the developer's confirmation.
 - One ledger per work item. A second loop on the same work item starts only after the first is `PASSED` or `STOPPED`. Archive the old folder as `.linqx/dev-loop/<work-item>-<YYYYMMDD-HHMM>/` first.
 
@@ -55,6 +55,7 @@ Pass N/3 | builder: <DONE|DONE_WITH_CONCERNS|BLOCKED> | commits: <short shas, co
 - It's written in exactly four cases: after a pass (script `OVERALL: PASS` and Judge YES, `diagnoser: n/a`); after a Diagnoser `FIXABLE` (pass 1 or 2); after a failed pass 3 (Judge NO or script FAIL), with `diagnoser: n/a` because the Diagnoser doesn't run after pass 3; and after a Builder `BLOCKED` (everything after `builder:` is `n/a`, except `head`).
 - It is **never** written for a pause. The Builder status recorded is its last one in that pass (a `NEEDS_CONTEXT` followed by `DONE` is recorded as `DONE`).
 - **Pass count = number of per-pass lines.** That's how the parent enforces the cap.
+- **Why the cap is 3 total passes.** It bounds cost and rules out endless loops. It also balances thoroughness: pass 2 fixes what the Diagnoser found in pass 1, pass 3 is the last chance to fix what pass 2 missed, and a third failure usually means the request, the acceptance criteria or the design needs a human, not a fourth attempt. This echoes Superpowers' systematic-debugging ("3+ fixes failed: question the architecture"). It **deliberately differs** from Superpowers' subagent-driven-development, which repeats review and fix "until approved" with no number; here the developer, not the loop, decides what happens after a `cap` stop. A pause for human input never uses a pass up (a pass counts only once its per-pass line is written), so the cap limits attempts, not conversation.
 
 ### 3.3 Event lines
 ```
@@ -105,7 +106,7 @@ Run this after context loss, a new session, or when the developer says "resume t
      - None: re-post the questions from the file for WAITING_ON (section 3.3), using the pass in the last `PAUSED` line, and keep waiting. For `pr-confirm`, re-ask "Raise this PR?" from `pr-draft.md`.
      - Found: carry on from `W2 ANSWER` with its decision, resuming the state that raised the wait (the marker before `W1 WAIT`).
    - `RUNNING`: N = P + 1. If N > 3, go to `STOP cap`. Otherwise restart at M from its beginning (P0 if there's no marker for pass N yet). A half-finished state's outputs are redone, never trusted. Marker `P5 PR` (RUNNING) redoes the PR step, which checks the ADO MCP for an existing PR from the source branch before creating one.
-5. Re-read SKILL.md's state machine and the template for the next dispatch, then continue.
+5. Re-read SKILL.md's state machine and the role file for the next dispatch, then continue.
 
 ## 6. Worked examples
 

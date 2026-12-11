@@ -10,12 +10,21 @@
 # Dependency-free (bash 3.2 and BSD sed compatible: bash builtins and sed only), no network,
 # no files written, prints only JSON on stdout. Cloud agents are out of scope.
 # The injected context also names the plugin's absolute path (LINQX_DEV_LOOP_ROOT).
+# Windows: run through hooks/run-hook.cmd (Git for Windows bash). Paths are converted with cygpath
+# when it exists (-u to read workspace roots, -m to print LINQX_DEV_LOOP_ROOT as C:/...), and CR is
+# stripped from the input and from ledger lines, so CRLF checkouts and C:\ roots both work.
 # Input (stdin): {"session_id": "...", "is_background_agent": bool, "composer_mode": "agent|ask|edit",
 #                 optionally "workspace_roots": ["/path", ...]}
 # Output (stdout): {"additional_context": "..."} or {} to do nothing.
 set -u
 
 input="$(cat 2>/dev/null || true)"
+input="${input//$'\r'/}"
+
+# to_unix <path>: a Windows path (C:\x, C:/x) becomes a bash path when cygpath exists; otherwise unchanged.
+to_unix() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1" 2>/dev/null || printf '%s' "$1"; else printf '%s' "$1"; fi
+}
 
 # Ask mode can't edit code, so the loop never applies there: do nothing.
 case "$input" in
@@ -47,13 +56,20 @@ This applies later in the session too: a later reply that answers a question fro
 # ---- Look for a paused or running loop: .linqx/dev-loop/*/progress.md in the working directory ----
 roots="$PWD"
 [ -n "${CURSOR_PROJECT_DIR:-}" ] && roots="$roots
-$CURSOR_PROJECT_DIR"
+$(to_unix "$CURSOR_PROJECT_DIR")"
 # workspace_roots from the input, if present: take the [...] list, split on commas, strip quotes.
 wr="$(printf '%s' "$input" | tr -d '\n' | sed -n 's/.*"workspace_roots"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p')"
 if [ -n "$wr" ]; then
-  roots="$roots
-$(printf '%s' "$wr" | sed -e 's/","/\
-/g' -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')"
+  # JSON strings: \\ is one backslash (Windows paths) and \/ is a slash.
+  wr_list="$(printf '%s' "$wr" | sed -e 's/","/\
+/g' -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//' -e 's|\\\\|\\|g' -e 's|\\/|/|g')"
+  while IFS= read -r w; do
+    [ -n "$w" ] || continue
+    roots="$roots
+$(to_unix "$w")"
+  done <<EOF2
+$wr_list
+EOF2
 fi
 
 notes=""
@@ -97,14 +113,18 @@ EOF
 
 # Where this plugin lives, so the parent can fill {{VALIDATE_SH}} and the preflight path (SKILL.md, "Placeholders").
 plugin_root="${CURSOR_PLUGIN_ROOT:-}"
+[ -n "$plugin_root" ] && plugin_root="$(to_unix "$plugin_root")"
 if [ -z "$plugin_root" ] || [ ! -d "$plugin_root/skills/linqx-dev-loop" ]; then
   plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)"
 fi
 ctx="$gate"
 if [ -d "$plugin_root/skills/linqx-dev-loop/scripts" ]; then
+  # Print it the way the agent's own shell wants it: C:/... on Windows (cygpath -m), unchanged elsewhere.
+  if command -v cygpath >/dev/null 2>&1; then plugin_root="$(cygpath -m "$plugin_root" 2>/dev/null || printf '%s' "$plugin_root")"; fi
   ctx="$ctx
 <LINQX-DEV-LOOP-PATHS>
 LINQX_DEV_LOOP_ROOT=$plugin_root; scripts at $plugin_root/skills/linqx-dev-loop/scripts/ (validate.sh, pr-preflight.sh)
+Role files (prompt files, not skills) at $plugin_root/skills/linqx-dev-loop/roles/: builder.md, judge.md, diagnoser.md. Workflow, files and roles are listed in $plugin_root/README.md.
 </LINQX-DEV-LOOP-PATHS>"
 fi
 if [ -n "$notes" ]; then
