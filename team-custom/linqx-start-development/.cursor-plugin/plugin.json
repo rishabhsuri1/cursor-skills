@@ -1,8 +1,0 @@
-{
-  "name": "linqx-start-development",
-  "description": "LINQX team rule (always on): before development on a new feature or work item in frac-pro-ops or chat-ai, pull latest from the correct base branch and cut a feature branch (details in linqx-branching-strategy section 0)",
-  "version": "1.0.0",
-  "author": { "name": "Rishabh Suri" },
-  "license": "UNLICENSED",
-  "keywords": ["git", "branching", "feature-branch", "start-development", "linqx"]
-}

@@ -4,7 +4,7 @@ description: "LINQX development workflow for frac-pro-ops (Angular 9.1 fracproop
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.4.2
+  version: 1.4.3
 ---
 
 # LINQX development workflow (frac-pro-ops, chat-ai)
@@ -21,7 +21,7 @@ Run the phases in order. Don't skip a phase. At the end of each phase, give the 
 ---
 
 ## Phase 1: Work item intake
-1.0. Before anything else, follow the **linqx-start-development** rule (Phase 0, step 0.1): pull latest from the base branch and cut the feature branch (with the work item ID in its name if one was given); see section 0 of the **linqx-branching-strategy** skill.
+1.0. Before anything else, follow the **linqx-branching-strategy** skill, section 0 (start development / cut the branch): pull latest from the base branch and cut the feature branch (with the work item ID in its name if one was given).
 1.1. Get the ADO work item ID or link. If the user didn't give one, ask for it. **Do not proceed without it.**
 1.2. Fetch the work item (read-only) and check its type.
    - **User Story**: continue.

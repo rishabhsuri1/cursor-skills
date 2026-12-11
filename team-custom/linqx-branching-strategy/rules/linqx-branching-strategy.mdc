@@ -1,6 +1,7 @@
 ---
-description: "Apply when a developer in frac-pro-ops or chat-ai mentions branching, creating or cutting a branch, merging, promoting or releasing to QA, UAT, pre-prod or production, or raising or targeting a pull request."
+description: "Apply when a developer in frac-pro-ops or chat-ai starts work on a new feature or work item, or mentions branching, creating or cutting a branch, merging, promoting or releasing to QA, UAT, pre-prod or production, or raising or targeting a pull request."
 alwaysApply: false
 ---
 Load the **linqx-branching-strategy** skill (`skills/linqx-branching-strategy/SKILL.md` in this plugin) and follow it before creating a branch, merging or raising a PR.
+When starting development on a new feature or work item, follow its section 0 (start development / cut the branch): pull latest from the base branch, then cut the feature branch.
 Do not restate or improvise its content here; the skill is the single source of truth.

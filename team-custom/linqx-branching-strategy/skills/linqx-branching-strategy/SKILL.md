@@ -4,7 +4,7 @@ description: "LINQX branching, merge and pull request strategy for frac-pro-ops 
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # LINQX branching strategy (frac-pro-ops, chat-ai)
@@ -23,12 +23,15 @@ metadata:
 - `release_production`, `release_dev` and `unified_dev` also exist in the repo, but they are **not** part of this flow. Don't use them unless the tech lead says so.
 - Ignore personal, backup, `_old` and `*-revert-from-*` branches as targets.
 
-## 0. Start of development — pull latest, then cut the feature branch
+## 0. Start development / cut the branch — pull latest, then cut the feature branch
 0.1. Before starting work on any new feature or work item, pull the latest code for the relevant repo from its correct base branch, then cut a new feature branch off that pull. All development changes go on that feature branch. Raising the pull request and the rest of the flow follow the sections below.
 0.2. Ask the developer which target environment the work is for (QA, UAT, pre-prod or production) if they haven't said. Don't hardcode or guess branch names; branch names can change, so resolve the base from the repo's current branches (and the Branch set table for frac-pro-ops) and confirm it with the developer before pulling.
 0.3. **frac-pro-ops:** the base is the production branch, whatever the target environment.
 0.4. **chat-ai:** there is no branching strategy yet, so the base is the QA branch, whatever the target environment.
 0.5. Feature-branch naming and the PR/merge flow remain as defined in sections 1–7.
+0.6. **Start-development mechanics (formerly the `linqx-start-development` rule, now retired):** before any development on a new feature or work item, pull the latest from the base branch and cut a new feature branch from that pull. The base is `unified_production` (its production branch) for frac-pro-ops, and `xena-qa` (its QA branch; not `xena_qa_auth` or `subbu_xena-qa`) for chat-ai.
+0.7. If the developer has mentioned a work item ID, name the branch `<work item ID>-<short-description>`; if not, name it `<short-description>` without an ID. Don't block on or ask for an ID for this step.
+0.8. Skip this step only if you're already on this task's feature branch.
 
 ## 1. Cut the feature branch
 1.1. One feature branch per user story (a task or bug uses its parent story's branch unless the tech lead says otherwise).
