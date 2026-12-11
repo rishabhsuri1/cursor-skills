@@ -88,7 +88,7 @@ Before each state, append a marker line to the ledger: `Setup > <STATE>` or `Pas
 1. `S1 REQUEST`: write `request.md`: work item ID, title, request text, acceptance criteria numbered `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, **ask the developer questions to refine them before the loop starts** and write the refined list into `request.md`. Don't go on without a testable criterion.
 2. `S2 BRANCH`: check you're on this work item's work branch with a clean working tree. If not, cut it after the developer confirms the exact names (never push here). **frac-pro-ops:** per linqx-branching-strategy section 0 (base `unified_production`), named `<id>-<short-desc>`. **chat-ai** (the loop overrides the strategy here): cut from **whatever branch is currently checked out**, pulled fast-forward only, named `story/us-<id>-<short-desc>` (a task or bug: `task/<id>-<short-desc>` or `fix/<id>-<short-desc>`, matching an existing branch in the repo if there is one). Record the branch you cut from as `BASE_BRANCH`.
 3. `S3 BASE`: `BASE = git rev-parse HEAD`. Recorded once and never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
-4. `S4 LEDGER`: create `progress.md` with the header (STATE `RUNNING`, CAP 3, BASE_BRANCH, and TARGET: `release_<env>` for frac-pro-ops, `BASE_BRANCH` for chat-ai). Ensure `.linqx/` is excluded from git.
+4. `S4 LEDGER`: create `progress.md` with the header (STATE `RUNNING`, CAP 3, BASE_BRANCH, and TARGET: `release_<env>` for frac-pro-ops, `BASE_BRANCH` for chat-ai). Add `.linqx/` to `.git/info/exclude` automatically if `git check-ignore .linqx` says it isn't ignored. Add a `.gitignore` line only if a ledger file ever gets staged.
 
 **Each pass (N = 1, 2, 3)**
 5. `P0 START`: **re-read the ledger and this section.** N = per-pass lines + 1. If N > 3 → `STOP cap`. Create `pass-N/`.
@@ -186,7 +186,6 @@ Every role runs on `auto`. Set `auto` explicitly on each sub-agent you dispatch.
 ## Open items (TODO)
 
 - **Sonar is parked** pending Rishabh's token (no server, scanner, token or SonarCloud work until then). `validate.sh` reports S1 as SKIPPED, which never blocks a YES or a pass. The severity gate to implement later is documented in `validate.sh`. Findings so far: [references/local-sonar.md](references/local-sonar.md).
-- Ledger exclusion: `.git/info/exclude` stays for now (the parent adds `.linqx/` there at S4). A team `.gitignore` entry is pending Rishabh's pick.
 - The loop overrides linqx-branching-strategy (which wasn't edited): frac-pro-ops PRs the work branch into `release_<env>` (the strategy merges there, then PRs `release_*` → `unified_*`); chat-ai cuts from the checked-out branch and PRs back into it (the strategy says cut from QA and confirm targets with the tech lead).
 - Human waits with no ledger state: S1 questions, the S2 confirmation (before the ledger exists), and the P5 "raise this PR?" question.
 - The hook is tested on Linux and macOS (bash 3.2, BSD sed) but not yet in a live Cursor session (path resolution, gate text arriving, sub-agent sessions).

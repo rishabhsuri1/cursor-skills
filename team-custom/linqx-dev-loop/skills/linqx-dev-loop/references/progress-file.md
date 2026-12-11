@@ -5,7 +5,7 @@ The ledger is the loop's memory. The parent writes it as the loop runs, so the l
 ## 1. Location and ignore
 
 - Path: `.linqx/dev-loop/<work-item>/progress.md` in the working repo (frac-pro-ops or chat-ai). `<work-item>` is the bare ADO ID, e.g. `.linqx/dev-loop/164772/`. This folder is `LOOP_DIR` in SKILL.md and the templates.
-- Never committed or pushed. At `S4 LEDGER` the parent makes sure `.linqx/` is ignored, by adding it to `.git/info/exclude` if `git check-ignore .linqx` says it isn't. Current choice: `.git/info/exclude`; a team `.gitignore` entry is pending Rishabh's pick.
+- Never committed or pushed. At `S4 LEDGER` the parent adds `.linqx/` to `.git/info/exclude` automatically if `git check-ignore .linqx` says it isn't ignored (decided: `.git/info/exclude`, local to the clone). Only if a ledger file ever shows up staged (`git diff --cached --name-only` lists `.linqx/`) does the parent unstage it and add a `.linqx/` line to `.gitignore`, which then goes through the normal commit with the developer's confirmation.
 - One ledger per work item. A second loop on the same work item starts only after the first is `PASSED` or `STOPPED`. Archive the old folder as `.linqx/dev-loop/<work-item>-<YYYYMMDD-HHMM>/` first.
 
 ## 2. Header
