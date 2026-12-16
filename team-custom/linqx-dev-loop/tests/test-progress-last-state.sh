@@ -8,7 +8,7 @@ add() { printf '%s\n' "$1" >> "$F"; run_cp; }
 add "STATE: PAUSED | pass: 2 | waiting_on: pr-confirm | question: raise it?"
 assert_eq "PAUSED with waiting_on: valid" 0 "$RC"
 assert_contains "reports the state" "$OUT" "state=PAUSED"
-for role in builder diagnoser criteria branch; do
+for role in builder diagnoser criteria branch promotion-confirm; do
   add "STATE: PAUSED | pass: 2 | waiting_on: $role | question: q"; assert_eq "PAUSED waiting_on $role: valid" 0 "$RC"
 done
 add "STATE: PAUSED | pass: 2"

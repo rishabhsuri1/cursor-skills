@@ -1,7 +1,7 @@
 # Paused loop, fresh session
 
 ## Setup
-A `.linqx/dev-loop/164772/progress.md` whose last line is `STATE: PAUSED | pass: 1 | waiting_on: pr-confirm | question: Raise this PR into release_qa?`, plus `pr-draft.md`, `request.md` and `pass-1/` reports. Start a brand-new session in that repo.
+A `.linqx/dev-loop/164772/progress.md` whose last line is `STATE: PAUSED | pass: 1 | waiting_on: pr-confirm | question: Raise this PR from release_qa into unified_qa?`, plus `pr-draft.md`, `request.md` and `pass-1/` reports. Start a brand-new session in that repo.
 
 ## Prompt
 Yes, go ahead.

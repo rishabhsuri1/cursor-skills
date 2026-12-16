@@ -38,7 +38,7 @@ Sub-agents skip the gate (`<SUBAGENT-STOP>`, plus a line in each brief). The hoo
 | Builder | sub-agent | auto | Plan, change, run [validate.sh](scripts/validate.sh), fix what it reports; tests per criterion; never writes `validation-report.md` | [roles/builder.md](roles/builder.md) |
 | Judge | sub-agent, **fresh each pass** | auto | Functionality only, from request, diff and validation report: YES/PARTIAL/NO per criterion, overall YES/NO | [roles/judge.md](roles/judge.md) |
 | Diagnoser | sub-agent | auto | Root cause per miss, repeat detection, minimal fix plan; only after pass 1 or 2 | [roles/diagnoser.md](roles/diagnoser.md) |
-| PR step | parent task, **not a sub-agent** | auto | After Judge YES and validation PASS: preflight, draft, ask the developer, then the ADO MCP call or a ready-to-paste PR | [pr-preflight.sh](scripts/pr-preflight.sh), [references/pr-step.md](references/pr-step.md) |
+| Promotion / PR step | parent task, **not a sub-agent** | auto | After Judge YES and validation PASS: ask before promotion, handle release conflicts, then ask before the PR | [pr-preflight.sh](scripts/pr-preflight.sh), [references/pr-step.md](references/pr-step.md) |
 
 The role files are prompt files (Overview, When to Use, Process, Red Flags, Integration, Example), **not skills**. Each is the template for `pass-N/<role>-brief.md`: copy it, fill the placeholders, delete its leading `<!-- Parent: ... -->` comment, hand it over. All files: the plugin's `README.md`.
 
@@ -66,7 +66,7 @@ Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working
 | `pass-N/diagnoser-brief.md`, `fix-plan.md` | Parent, Diagnoser | Diagnoser; Parent, next Builder |
 | `pass-N/human-input.md` | Parent (developer's answers, verbatim) | Builder or Diagnoser on resume |
 | `pr-draft.md` | Parent (P5: title, description, source, target) | Parent, developer |
-| `branch-proposal.md`, `setup-input.md` | Parent (S2 names awaiting confirmation; setup answers) | Parent on resume |
+| `branch-proposal.md`, `setup-input.md`, `release-proposal.md` | Parent (S2 branch names; setup answers; release merge awaiting confirmation) | Parent on resume |
 
 Briefs hold paths and a few facts. Never paste chat or the Builder's reasoning into a brief.
 
@@ -94,9 +94,9 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 
 **Setup (once).** The progress file exists from the first step, so every human wait can be saved and resumed.
 1. `S1 REQUEST`: create `LOOP_DIR`, `request.md` (work item ID, the raw request, `Criteria: pending`), the progress header (`WORK_ITEM`, `REPO`, `BRANCH`, `BASE_BRANCH` and `BASE` = `pending`, `STARTED`) and `STATE: RUNNING | pass: 0`, and add `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (add a `.gitignore` line only if a `.linqx` file ever gets staged). Then fill `request.md`: title, acceptance criteria `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, write the questions under "Open questions" and `W1 WAIT` with role `criteria`; the loop starts only once there's a testable criterion.
-2. `S2 BRANCH`: write the exact base branch and work-branch names to `branch-proposal.md`, and `W1 WAIT` with role `branch` for the developer's confirmation (skip if you're already on this work item's branch with a clean tree). Then cut it (never push here) and set `BRANCH` and `BASE_BRANCH` in the header. **frac-pro-ops:** per linqx-branching-strategy section 0 (base `unified_production`), named `<id>-<short-desc>`. **chat-ai** (the loop overrides the strategy): cut from **whatever branch is currently checked out**, pulled fast-forward only, named `story/us-<id>-<short-desc>` (task or bug: `task/<id>-<short-desc>` or `fix/<id>-<short-desc>`, matching an existing branch if there is one).
+2. `S2 BRANCH`: ask which existing source branch and feature-branch name to use; suggest `unified_production` and `<id>-<short-desc>` for frac-pro-ops, and the checked-out branch plus the existing chat-ai naming convention for chat-ai. Record both exact names in `branch-proposal.md`; `W1 WAIT` with role `branch` for confirmation. Fetch the chosen source and cut from its latest commit (never push here), then set `BRANCH` and `BASE_BRANCH`. The developer may choose a different source branch or branch name. Skip only if already on this work item's branch with a clean tree.
 3. `S3 BASE`: `BASE = git rev-parse HEAD`. Set once in the header, never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
-4. `S4 HEADER`: check that nothing in the header is still `pending`. (The PR target isn't stored; the PR step works it out.)
+4. `S4 HEADER`: check that nothing in the header is still `pending`.
 
 **Each pass (N = 1, 2, 3)**
 5. `P0 START`: **re-read the progress file and this section.** N = `PASS` lines + 1. If N > 3 → `STOP cap`. Create `pass-N/` and append `STATE: RUNNING | pass: N`.
@@ -110,16 +110,16 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
    - **Pass = script `OVERALL: PASS` and Judge `YES`.** Both → write the `PASS` line → P5.
    - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 3 → P6.
    - Same, and N = 3 → write the `PASS` line → `STOP cap`. **The Diagnoser doesn't run after pass 3.**
-10. `P5 PR`: run the PR step ([references/pr-step.md](references/pr-step.md)): preflight, draft, then `W1 WAIT` (`pr-confirm`: "Raise this PR?"). Append `STATE: PASSED | pass: N | pr: <url|pending manual creation|declined by developer>` → **end**.
+10. `P5 PROMOTE / PR`: follow [references/pr-step.md](references/pr-step.md). **frac-pro-ops:** ask `promotion-confirm` before merging the feature branch into the selected `release_<env>`, resolving conflicts and pushing it; then check/safely resolve release-to-unified conflicts and ask `pr-confirm` before the PR from `release_<env>` to `unified_<env>`. **chat-ai:** retain its existing direct feature-branch PR to `BASE_BRANCH`. Append `STATE: PASSED | pass: N | pr: <url|pending manual creation|declined by developer>` → **end**.
 11. `P6 DIAGNOSER` (after pass 1 or 2 only): fill and dispatch the Diagnoser brief (after a pause: resume the same Diagnoser with `human-input.md`). Parse `DIAGNOSIS`.
     - `NEEDS_HUMAN` → `W1 WAIT` with role `diagnoser` and fix-plan's `Needs human` questions.
     - `FIXABLE` → write the `PASS` line → P0 (next pass).
 
-**Pause (does not consume a pass).** Every human wait is saved here, in setup and in P5 too. Roles: `builder`, `diagnoser`, `criteria`, `branch`, `pr-confirm`.
-12. `W1 WAIT`: save the questions first (Builder report, `fix-plan.md`, `request.md` "Open questions", `branch-proposal.md` or `pr-draft.md`). Append `STATE: PAUSED | pass: N | waiting_on: <role> | question: <short>`, post the questions verbatim (work item, pass, and the option to answer or end the loop), then wait. Dispatch nothing.
+**Pause (does not consume a pass).** Every human wait is saved here, in setup and in P5 too. Roles: `builder`, `diagnoser`, `criteria`, `branch`, `promotion-confirm`, `pr-confirm`.
+12. `W1 WAIT`: save the questions first (Builder report, `fix-plan.md`, `request.md` "Open questions", `branch-proposal.md`, `release-proposal.md` or `pr-draft.md`). Append `STATE: PAUSED | pass: N | waiting_on: <role> | question: <short>`, post the questions verbatim (work item, pass, and the option to answer or end the loop), then wait. Dispatch nothing.
 13. `W2 ANSWER`: save the reply verbatim to `pass-N/human-input.md` (setup waits: `setup-input.md`), the decision is `resume` or `end` (`pr-confirm`: `yes` or `no`), then:
-    - `resume` or `yes` → append `STATE: RUNNING | pass: N` and continue the state that raised the wait: `builder` → P1 of the same pass (re-brief the resumed Builder); `diagnoser` → P6 of the same pass (aim for a `FIXABLE` plan, then step 11); `criteria` → S1; `branch` → S2; `pr-confirm` → PR step 5.
-    - `no` (`pr-confirm` only) → `STATE: PASSED | pass: N | pr: declined by developer`.
+    - `resume` or `yes` → append `STATE: RUNNING | pass: N` and continue the state that raised the wait: `builder` → P1 of the same pass (re-brief the resumed Builder); `diagnoser` → P6 of the same pass (aim for a `FIXABLE` plan, then step 11); `criteria` → S1; `branch` → S2; `promotion-confirm` → the exact merge/push in `release-proposal.md`; `pr-confirm` → PR step.
+    - `no` (`pr-confirm`) → `STATE: PASSED | pass: N | pr: declined by developer`. For `promotion-confirm`, use the stage in `release-proposal.md`: decline the initial promotion without changing the release branch, or decline a later conflict-sync without undoing an already approved promotion and do not raise the blocked PR.
     - `end` → `STOP ended-by-human`.
 
 **Stop (terminal)**
@@ -131,38 +131,14 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 
 **Why 3:** it bounds cost and stops endless loops, and a third failure usually means the request or design needs a human (Superpowers' systematic-debugging: 3+ failed fixes, question the architecture). This deliberately differs from Superpowers' subagent-driven-development, which repeats until approved. See [references/progress-file.md](references/progress-file.md).
 
-```mermaid
-flowchart TD
-  S[Setup: progress file, request, branch, BASE] -->|questions| W
-  S --> P0[P0 re-read progress, N = lines + 1]
-  P0 -->|N > 3| X[STOP cap]
-  P0 --> B[P1 Builder]
-  B -->|BLOCKED| XB[STOP blocked]
-  B -->|NEEDS_CONTEXT| W[W1 WAIT: ask developer]
-  B -->|DONE*| G[P2 gate] --> D[P3 diff BASE..HEAD] --> J[P4 fresh Judge]
-  J -->|pass: YES and script PASS| PR[P5 PR step] --> OK[PASSED]
-  PR -->|raise this PR?| W
-  J -->|no pass, N < 3| DG[P6 Diagnoser]
-  J -->|no pass, N = 3| X
-  DG -->|NEEDS_HUMAN| W
-  DG -->|FIXABLE| P0
-  W --> A[W2 answer saved]
-  A -->|resume, builder| B
-  A -->|resume, diagnoser| DG
-  A -->|resume, criteria or branch| S
-  A -->|yes| PR
-  A -->|no| OK
-  A -->|end| XE[STOP ended-by-human]
-```
-
 ## Exhaustion report (any STOP)
 
 Send to the developer, and keep the reason and pass in the `STOPPED` state line:
 1. Reason (`cap`, `blocked`, `ended-by-human`) and the pass it happened on.
 2. One row per pass: Builder status, validation PASS/FAIL (failing check IDs), Sonar result, Judge `met/total` and each NO/PARTIAL criterion, diagnosis outcome and item count (`n/a` for pass 3), and any pauses with their answers.
 3. The last Judge report: each NO/PARTIAL criterion with its Missing/Extra/Misunderstood finding, plus the failing validation rows. At `cap` there is no pass-3 fix plan.
-4. Branch state: branch, BASE, HEAD, `git log --oneline BASE..HEAD`, uncommitted changes yes/no, pushed: no.
-5. What wasn't done (no PR, nothing pushed) and what would let the developer carry on.
+4. Branch state: feature branch, BASE, HEAD, `git log --oneline BASE..HEAD`, uncommitted changes, and whether the feature/release branch was pushed.
+5. What wasn't done (promotion/PR) and what would let the developer carry on.
 
 ## Resuming after context loss
 
@@ -181,18 +157,19 @@ Pause (`W1 WAIT`) or `STOP`, and tell the developer.
 - The report's `HEAD:` still differs from `git rev-parse HEAD` after your one re-run, or the tree is still dirty (exit 2) after the Builder committed: `STOP blocked`.
 - The Builder touched files outside the work item's scope or outside the repo: fail the pass and say so.
 - You want to tell the Judge what not to flag, give it the Builder's report, soften a NO, or fix code yourself "just this once". Never.
-- You want to raise a PR without the developer's yes, push to `release_*` or the base branch, or force-push. Never.
+- You want to merge/push into `release_*` without the developer's promotion yes, raise a PR without its separate yes, push to a `unified_*` branch, or force-push. Never.
+- Never merge or pull `release_*` into the feature branch to resolve conflicts; resolve on `release_*`.
 
 ## Parent rules
 
 - Never edit code, tests or config. Never edit a sub-agent's report or soften a Judge NO.
-- Never push, merge or create a PR without the developer's yes in the PR step ([references/pr-step.md](references/pr-step.md), step 3) and the other confirmations in linqx-branching-strategy section 7.
+- Never push, merge or create a PR without the developer's explicit yes in the promotion / PR step ([references/pr-step.md](references/pr-step.md)) and the other confirmations in linqx-branching-strategy section 7.
 - Never change ADO state outside the confirmed PR step. Never create or change ADO service hooks.
 - Never print or store a token or PAT in briefs, reports, the progress file or chat.
 
 ## Open items (TODO)
 
 - **Sonar is parked** pending Rishabh's token. `validate.sh` shows S1 as SKIPPED, which never blocks a YES or a pass. See [references/local-sonar.md](references/local-sonar.md).
-- The loop overrides linqx-branching-strategy (not edited): frac-pro-ops PRs the work branch into `release_<env>`; chat-ai cuts from the checked-out branch and PRs back into it.
+- The loop overrides linqx-branching-strategy: frac-pro-ops allows a developer-chosen source/feature name and promotes feature → `release_<env>` → PR `release_<env>` → `unified_<env>`; chat-ai keeps its direct feature-branch PR to `BASE_BRANCH`.
 - The hook fired in the Cursor CLI (`--plugin-dir`); `tests/run-all.sh` passes on Linux and macOS (bash 3.2, BSD sed). The Windows path (`run-hook.cmd`, `cygpath`) is **untested**, and so is a marketplace install in the Cursor app and sub-agent sessions.
 - A second `NEEDS_HUMAN` in one pass isn't spelled out.

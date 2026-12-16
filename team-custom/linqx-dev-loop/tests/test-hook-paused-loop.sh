@@ -3,7 +3,7 @@ set -u
 . "$(dirname "$0")/lib.sh"
 # session-start hook: a fresh session finds a paused loop, names the work item and waiting_on, and says to resume.
 hook_setup
-for role in pr-confirm builder diagnoser criteria branch; do
+for role in pr-confirm builder diagnoser criteria branch promotion-confirm; do
   rm -rf "$HOOK_CWD/.linqx"; write_progress "$HOOK_CWD" 164772 PAUSED "$role"
   out="$(run_hook '{"composer_mode":"agent"}')"
   assert_contains "paused on $role is announced" "$out" "A linqx-dev-loop is paused for work item 164772 (waiting on $role)"

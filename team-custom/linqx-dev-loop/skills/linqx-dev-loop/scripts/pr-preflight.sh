@@ -19,14 +19,14 @@
 #        - pass-N/judge-report.md has "OVERALL: YES" and pass-N/validation-report.md ends with
 #          "OVERALL: PASS" (a SKIPPED Sonar row is fine: the script's OVERALL already accounts for it).
 #   2. Compute the target, branching on --repo:
-#        frac-pro-ops -> release_<env> from --target-env qa|uat|preprod (production has no
-#                        release branch: none, ask the tech lead).
+#        frac-pro-ops -> unified_<env> from --target-env qa|uat|preprod (production has no
+#                        release/unified PR branch in this flow: ask the tech lead).
 #        chat-ai      -> the branch the work branch was cut from, passed as --base-branch
 #                        (required; the loop overrides linqx-branching-strategy for chat-ai).
-#      It also notes (never fails) a source branch name that breaks the repo's convention:
-#        frac-pro-ops <id>-<short-desc>;  chat-ai story/us-<id>-..., task/..., fix/..., feature/...
-#   3. With --push (only after the developer said yes to "Raise this PR?" at P5):
-#      git push --set-upstream origin <source>. Never forced. Without --push nothing is pushed.
+#      frac-pro-ops requires source release_<env>; chat-ai source naming is noted when nonconventional.
+#   3. With --push (only after the developer approved the PR):
+#      git push --set-upstream origin <source>. For frac-pro-ops source is release_<env>;
+#      for chat-ai source is the feature branch. Never forced. Without --push nothing is pushed.
 #   4. Print JSON to stdout: ok, work_item, repo, source, target, target_status, push,
 #      remote_url, compare_url, commits, files, judge_report, validation_report, notes.
 #
@@ -95,28 +95,30 @@ latest_validation="$loop_dir/pass-$pass_no/validation-report.md"
 tail -n 1 "$latest_validation" | grep -q '^OVERALL: PASS' || { echo "validation did not end OVERALL: PASS; refusing" >&2; exit 3; }
 
 # 2. Target, per repo.
-#    frac-pro-ops: the PR goes from the work branch INTO release_<env>. Production has no release branch
+#    frac-pro-ops: the PR goes from release_<env> INTO unified_<env>. Production has no release branch
 #                  (branching-strategy 5.1): ask the tech lead.
 #    chat-ai:      no release_*/unified_* flow: the PR goes back into the branch the work branch was cut
 #                  from (--base-branch, recorded as BASE_BRANCH in progress.md).
 target="" target_status=""
 notes=()
 if [ "$repo" = "frac-pro-ops" ]; then
-  if ! printf '%s' "$source_branch" | grep -Eq '^[0-9]+-[a-z0-9]'; then
-    notes+=("source branch ${source_branch} doesn't follow the frac-pro-ops convention <id>-<short-desc>")
-  fi
   if [ -z "$target_env" ]; then
     target_status="no target environment given: ask the developer (qa, uat or preprod)"
   elif [ "$target_env" = production ]; then
     target_status="production has no release branch (branching-strategy 5.1): ask the tech lead"
     notes+=("production has no release_* branch: ask the tech lead for the target")
   else
-    target="release_${target_env}"
+    expected_source="release_${target_env}"
+    [ "$source_branch" = "$expected_source" ] || {
+      echo "frac-pro-ops source must be $expected_source (the promoted release branch)" >&2
+      exit 2
+    }
+    target="unified_${target_env}"
     # Branch names can change (branching-strategy 0.2): check the branch exists locally or as origin/<name>.
     if git rev-parse --verify --quiet "${target}^{commit}" >/dev/null || git rev-parse --verify --quiet "origin/${target}^{commit}" >/dev/null; then
-      target_status="release_${target_env} (from linqx-branching-strategy)"
+      target_status="unified_${target_env} (PR target)"
     else
-      target_status="release_${target_env} (from linqx-branching-strategy), but not found locally: fetch, or confirm the branch name with the developer"
+      target_status="unified_${target_env} (PR target), but not found locally: fetch, or confirm the branch name with the developer"
       notes+=("${target} was not found locally or as origin/${target}")
     fi
   fi

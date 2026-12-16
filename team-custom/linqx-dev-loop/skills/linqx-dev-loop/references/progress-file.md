@@ -22,7 +22,7 @@ BASE_BRANCH: <branch the work branch was cut from | pending until S2>
 BASE: <full 40-char sha | pending until S3>
 STARTED: <ISO 8601 time, Asia/Calcutta, e.g. 2026-12-11T15:40+05:30>
 ```
-`BRANCH`, `BASE_BRANCH` and `BASE` go from `pending` to their value once, during setup, and never change. (`BASE` is the one field beyond the minimum: every diff is `BASE..HEAD`.) The PR target is not stored: the PR step works it out (frac-pro-ops `release_<env>`, chat-ai `BASE_BRANCH`).
+`BRANCH`, `BASE_BRANCH` and `BASE` go from `pending` to their value once, during setup, and never change. (`BASE` is the one field beyond the minimum: every diff is `BASE..HEAD`.) The PR target is not stored: the PR step works it out (frac-pro-ops `unified_<env>`, with `release_<env>` as PR source; chat-ai `BASE_BRANCH`).
 
 ### 2.2 State lines (append-only, the last one is the current state)
 
@@ -34,7 +34,7 @@ plus the field the state needs:
 | State | Extra fields |
 |---|---|
 | `RUNNING` | none |
-| `PAUSED` | `waiting_on: <builder|diagnoser|criteria|branch|pr-confirm>` and `question: <one short line>` (the full questions are in the file named in 2.4) |
+| `PAUSED` | `waiting_on: <builder|diagnoser|criteria|branch|promotion-confirm|pr-confirm>` and `question: <one short line>` (the full questions are in the file named in 2.4) |
 | `PASSED` | `pr: <url|pending manual creation|declined by developer>` |
 | `STOPPED` | `reason: <cap|blocked|ended-by-human>` |
 
@@ -52,7 +52,7 @@ PASS <N>: <BASE short sha>..<HEAD short sha> | validation: <PASS|FAIL|SKIPPED> |
 
 ### 2.4 Where the questions and answers live (never in the progress file)
 
-Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser), `request.md` "Open questions" (criteria), `branch-proposal.md` (branch), `pr-draft.md` (pr-confirm). Answers, verbatim: `pass-N/human-input.md` (setup waits: `setup-input.md`; a `pr-confirm` wait uses the last pass's file), only ever appended to, one `## <ISO time> (<role>)` section per answer.
+Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser), `request.md` "Open questions" (criteria), `branch-proposal.md` (branch), `release-proposal.md` (promotion-confirm), `pr-draft.md` (pr-confirm). Answers, verbatim: `pass-N/human-input.md` (setup waits: `setup-input.md`), only ever appended to, one `## <ISO time> (<role>)` section per answer.
 
 ## 3. Folder layout
 
@@ -60,7 +60,8 @@ Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser
 .linqx/dev-loop/<work-item>/
 ├── progress.md            this spec
 ├── request.md             raw request, then AC1..ACn, target environment and "Open questions" (S1)
-├── branch-proposal.md     exact base and work branch names awaiting confirmation (S2)
+├── branch-proposal.md     exact source and work branch names awaiting confirmation (S2)
+├── release-proposal.md    exact release merge/push awaiting confirmation (P5)
 ├── setup-input.md         developer's answers during setup (only if paused)
 ├── pr-draft.md            PR title, description, source, target (parent, at P5)
 ├── pass-1/
@@ -87,7 +88,7 @@ Run this after context loss, a new session, or when the developer says "resume t
    - `PASSED` or `STOPPED`: the loop is over. Report it. Don't restart it (`cap` is final).
    - `PAUSED`: still waiting. Re-post the saved questions from the file for `waiting_on` (for `pr-confirm`, re-ask "Raise this PR?" from `pr-draft.md`). If the answer is already saved in the answer file (the crash came between saving it and appending the next line), use it instead of asking again.
    - `RUNNING`: N = number of `PASS` lines + 1 (setup if `pass: 0`). Restart at the first state of pass N whose output is missing, in this order: `builder-report.md` (P1; the Builder is re-briefed and keeps its commits), `validation-report.md` (P2), `diff.patch` (P3), `judge-report.md` (P4), then the outcome (P5 PR, P6 Diagnoser, or the cap stop). In setup, redo the first setup step whose header field is still `pending`. The PR step first looks for an existing PR from the source branch before creating one.
-   - After a pause is answered, resume where the wait came from: `builder` → P1 of the same pass, `diagnoser` → P6, `criteria` → S1, `branch` → S2, `pr-confirm` → PR step 5.
+   - After a pause is answered, resume where the wait came from: `builder` → P1 of the same pass, `diagnoser` → P6, `criteria` → S1, `branch` → S2, `promotion-confirm` → the exact operation in `release-proposal.md`, `pr-confirm` → PR step.
 4. Re-read SKILL.md's state machine and the role file for the next dispatch, then continue.
 
 ## 5. Validation rules (two)
@@ -118,7 +119,7 @@ STATE: RUNNING | pass: 2
 STATE: PAUSED | pass: 2 | waiting_on: diagnoser | question: AC2 can be read two ways, which one?
 STATE: RUNNING | pass: 2
 PASS 2: 3f9c2a1..c3d4e5f | validation: PASS | judge: YES | note: all criteria met; AC2 as decided in pass-2/human-input.md
-STATE: PAUSED | pass: 2 | waiting_on: pr-confirm | question: Raise this PR into release_qa?
+STATE: PAUSED | pass: 2 | waiting_on: pr-confirm | question: Raise this PR from release_qa into unified_qa?
 STATE: RUNNING | pass: 2
 STATE: PASSED | pass: 2 | pr: https://dev.azure.com/…/pullrequest/21234
 ```

@@ -13,14 +13,14 @@ LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaf
 
 1. **Gate.** The sessionStart hook injects a gate; the agent classifies the first request. Only a development request starts the loop. A paused loop in the working directory is announced.
 2. **S1 REQUEST.** Create `.linqx/dev-loop/<work-item>/` and `progress.md`; write `request.md` with acceptance criteria. Vague or missing criteria pause the loop for questions.
-3. **S2 BRANCH.** Propose the base and work-branch names, get the developer's confirmation, cut the branch.
+3. **S2 BRANCH.** Ask for the source and feature-branch names, get confirmation, cut the branch.
 4. **S3 BASE, S4 HEADER.** Record BASE (`git rev-parse HEAD`) in the progress file header.
 5. **P0 START.** Re-read the progress file; N = `PASS` lines + 1; N > 3 means stop at the cap.
 6. **P1 BUILDER.** Fill and dispatch `roles/builder.md`: plan, change, commit, run `validate.sh`, fix what it reports.
 7. **P2 GATE.** Read `validation-report.md` (written by the script, `OVERALL: PASS|FAIL`).
 8. **P3 DIFF.** Check the report's `HEAD:` equals `git rev-parse HEAD`; write `diff.patch` (`BASE..HEAD`).
 9. **P4 JUDGE.** A new Judge (`roles/judge.md`) sees only the request, the diff and the validation report. A pass needs script PASS **and** Judge YES.
-10. **P5 PR.** Preflight, draft, ask "Raise this PR?", then create it (ADO MCP) or hand over a ready-to-paste PR.
+10. **P5 PROMOTE / PR.** For frac-pro-ops, ask before merging/pushing feature → `release_<env>`, check and resolve conflicts, then ask separately before PR `release_<env>` → `unified_<env>`. Chat-ai keeps its direct feature-branch PR to `BASE_BRANCH`.
 11. **P6 DIAGNOSER.** After a failed pass 1 or 2: `roles/diagnoser.md` writes `fix-plan.md`; back to step 5. After pass 3: stop at the cap.
 12. **Pause and resume.** Any human question saves state, pauses (no pass used) and resumes from the header and the last `STATE:` line. **Stop** reasons: `cap`, `blocked`, `ended-by-human`.
 

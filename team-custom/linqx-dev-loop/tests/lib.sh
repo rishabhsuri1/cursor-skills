@@ -140,7 +140,7 @@ write_progress() {
 }
 
 # ---------------------------------------------------------------------------------------------
-# pr-preflight.sh fixture: a repo with a work branch, a release_qa branch, and a loop dir whose
+# pr-preflight.sh fixture: a repo with a work branch, release branches and unified targets, and a loop dir whose
 # progress.md and pass-1 reports can be set to pass or fail. Sets PF_REPO, PF_LOOP, PF_BASE and cd's in.
 # mk_pf_repo <frac-pro-ops|chat-ai>
 # set_pf <progress validation PASS|FAIL> <progress judge YES|NO> <judge report YES|NO> <validation report PASS|FAIL>
@@ -153,11 +153,16 @@ mk_pf_repo() {
   git checkout -q -b "$([ "$1" = chat-ai ] && echo xena-qa || echo unified_production)"
   echo base > README.md; git add README.md; git commit -q -m base
   PF_BASE="$(git rev-parse HEAD)"
-  git branch release_qa
   if [ "$1" = chat-ai ]; then work="story/us-164772-genie-fallback"; else work="164772-fix-sync"; fi
   git checkout -q -b "$work"
   echo change > change.txt; git add change.txt; git commit -q -m "AB#164772 change"
   PF_WORK="$work"
+  if [ "$1" = frac-pro-ops ]; then
+    for env in qa uat preprod; do
+      git branch "release_$env" HEAD
+      git branch "unified_$env" "$PF_BASE"
+    done
+  fi
   mkdir -p "$PF_LOOP/pass-1"
   PF_BOTH="$root"
   set_pf PASS YES YES PASS
@@ -181,12 +186,25 @@ X
   printf '# Validation report\n| S1 | all touched | SKIPPED | parked: awaiting Sonar token/setup |\n\nOVERALL: %s\n' "$4" > "$PF_LOOP/pass-1/validation-report.md"
 }
 run_pf() { # run_pf <repo> [extra args]; sets RC, OUT, ERR
-  local repo="$1"; shift
+  local repo="$1" source="$PF_WORK" target_env="" previous="" source_overridden=no arg; shift
+  if [ "$repo" = frac-pro-ops ]; then
+    for arg in "$@"; do
+      if [ "$previous" = target-env ]; then target_env="$arg"; previous=""; continue; fi
+      if [ "$previous" = source ]; then source="$arg"; source_overridden=yes; previous=""; continue; fi
+      case "$arg" in
+        --target-env) previous=target-env ;;
+        --source) previous=source ;;
+      esac
+    done
+    if [ "$source_overridden" = no ]; then
+      case "$target_env" in qa|uat|preprod) source="release_$target_env" ;; esac
+    fi
+  fi
   RC=0
   if [ "$repo" = chat-ai ]; then
     bash "$PREFLIGHT" --work-item 164772 --repo chat-ai --source "$PF_WORK" --base "$PF_BASE" --loop-dir "$PF_LOOP" "$@" >"$PF_BOTH/out.json" 2>"$PF_BOTH/err.txt" || RC=$?
   else
-    bash "$PREFLIGHT" --work-item 164772 --repo frac-pro-ops --source "$PF_WORK" --base "$PF_BASE" --loop-dir "$PF_LOOP" "$@" >"$PF_BOTH/out.json" 2>"$PF_BOTH/err.txt" || RC=$?
+    bash "$PREFLIGHT" --work-item 164772 --repo frac-pro-ops --source "$source" --base "$PF_BASE" --loop-dir "$PF_LOOP" "$@" >"$PF_BOTH/out.json" 2>"$PF_BOTH/err.txt" || RC=$?
   fi
   OUT="$(cat "$PF_BOTH/out.json")"; ERR="$(cat "$PF_BOTH/err.txt")"
 }
