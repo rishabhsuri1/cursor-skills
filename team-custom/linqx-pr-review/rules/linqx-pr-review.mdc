@@ -1,0 +1,7 @@
+---
+description: "Use when a developer asks to review, review-and-fix, or resume an Azure DevOps pull request using the independent Reviewer and Resolver workflow. Not for general code questions, ad-hoc local diff reviews, or documentation."
+alwaysApply: false
+---
+For an Azure DevOps pull request review, load the **linqx-pr-review** skill (`skills/linqx-pr-review/SKILL.md`) and follow it as the PR Review Controller. The skill is the single source of truth for agent separation, the iteration cap, ADO operations, audit history, and approval gates.
+
+Do not treat review intent as permission to publish findings, push commits, or cast an approval vote. Require the skill's separate authorization and configured safeguards for each mutating action. Reviewer stays read-only; Resolver changes code only in its isolated worktree.

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ado": {
+    "organization": "",
+    "project": "",
+    "repository": "",
+    "mcp": "auto-detect"
+  },
+  "selection": {
+    "pullRequestIds": [],
+    "sourceBranches": [],
+    "targetBranches": [],
+    "includeDrafts": false
+  },
+  "agents": {
+    "reviewerModel": "host-default",
+    "resolverModel": "host-default"
+  },
+  "review": {
+    "maxIterations": 3,
+    "blockApprovalSeverities": ["Critical", "High"],
+    "excludedPaths": ["**/generated/**", "**/dist/**"],
+    "languageGuidance": {}
+  },
+  "validation": {
+    "commands": [],
+    "requireAdoPoliciesPassed": true,
+    "requireLatestBuildPassed": true
+  },
+  "writes": {
+    "allowPush": false,
+    "publishComments": false,
+    "autoApproval": false,
+    "autoComplete": false
+  },
+  "audit": {
+    "directory": ".linqx/pr-review",
+    "retainDiffCopies": false
+  }
+}

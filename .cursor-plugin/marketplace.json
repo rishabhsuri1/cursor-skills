@@ -201,6 +201,12 @@
       "license": "UNLICENSED"
     },
     {
+      "name": "linqx-pr-review",
+      "source": "team-custom/linqx-pr-review",
+      "description": "LINQX team skill + rule + sessionStart hook: independent read-only PR Reviewer, isolated Resolver, bounded review/fix iterations, Azure DevOps policy/build/SHA gates and audit history; comments, pushes and approval are opt-in, disabled by default",
+      "license": "UNLICENSED"
+    },
+    {
       "name": "linqx-prompt-writing",
       "source": "team-custom/linqx-prompt-writing",
       "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",
