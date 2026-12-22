@@ -8,7 +8,8 @@
 #         and not empty.
 # Rule 2, the last "STATE:" line is a valid state:
 #         STATE: RUNNING | pass: N
-#         STATE: PAUSED  | pass: N | waiting_on: builder|diagnoser|criteria|branch|promotion-confirm|pr-confirm | question: ...
+#         STATE: PAUSED  | pass: N | waiting_on: builder|diagnoser|criteria|branch|branching | question: ...
+#         (promotion-confirm and pr-confirm are accepted too, for loops paused by older versions)
 #         STATE: PASSED  | pass: N | pr: <url|pending manual creation|declined by developer>
 #         STATE: STOPPED | pass: N | reason: cap|blocked|ended-by-human
 #
@@ -61,7 +62,7 @@ case "$pass" in ''|*[!0-9]*) bad "last STATE line has no numeric 'pass: N': $las
 case "$state" in
   RUNNING) ;;
   PAUSED)
-    case "$(field waiting_on)" in builder|diagnoser|criteria|branch|promotion-confirm|pr-confirm) ;; *) bad "PAUSED needs waiting_on: builder|diagnoser|criteria|branch|promotion-confirm|pr-confirm: $last" ;; esac ;;
+    case "$(field waiting_on)" in builder|diagnoser|criteria|branch|branching|promotion-confirm|pr-confirm) ;; *) bad "PAUSED needs waiting_on: builder|diagnoser|criteria|branch|branching: $last" ;; esac ;;
   PASSED)
     [ -n "$(field pr)" ] || bad "PASSED needs pr: <url|pending manual creation|declined by developer>: $last" ;;
   STOPPED)

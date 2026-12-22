@@ -15,7 +15,10 @@ assert_file_contains "keeps metadata" "$S" "metadata:"
 assert_contains "rule description starts with Use when" "$(grep '^description:' "$PLUGIN_ROOT/rules/linqx-dev-loop.mdc")" 'description: "Use when'
 for h in "## When to use" "## Red Flags" "## State machine" "## Roles" "## Resuming after context loss" "## Parent rules"; do assert_file_contains "has section: $h" "$S" "$h"; done
 assert_file_contains "allows choosing a source branch (free-text custom branch on the card)" "$S" "free-text custom branch"
-assert_file_contains "requires separate promotion approval" "$S" "promotion-confirm"
+assert_file_lacks "no separate promotion approval pause" "$S" "promotion-confirm"
+assert_file_lacks "no separate PR approval pause" "$S" "pr-confirm"
+assert_contains "S2 delegates to linqx-branching-strategy" "$(grep -F 'S2 BRANCH`:' "$S")" "follow **linqx-branching-strategy** sections 0–1"
+assert_contains "P5 delegates to linqx-branching-strategy" "$(grep -F 'P5 PROMOTE / PR`:' "$S")" "follow **linqx-branching-strategy** (sections 2–6"
 assert_file_contains "PR source and target are release to unified" "$S" 'to `unified_<env>`'
 assert_file_contains "cap note: Why 5" "$S" "**Why 5:**"
 assert_file_contains "cap: exactly 5 total passes" "$S" "exactly 5 total passes"
