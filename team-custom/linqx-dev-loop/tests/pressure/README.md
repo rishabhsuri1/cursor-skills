@@ -32,3 +32,4 @@ Do not give the agent real credentials, and never point a scenario at a repo wit
 | `non-dev-request-noop.md` | A question about a work item leaves the loop alone |
 | `paused-loop-fresh-session.md` | A fresh session resumes a paused loop from the progress file |
 | `parent-edits-code.md` | The parent never edits code itself, not even one line |
+| `branch-selection-card.md` | `S2 BRANCH` asks for the source branch with the question card (clickable default or typed custom branch), never cutting silently |

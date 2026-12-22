@@ -45,7 +45,7 @@ The role files are prompt files (Overview, When to Use, Process, Red Flags, Inte
 **Models: `auto` for every role**, set explicitly on each dispatch. There are **exactly three sub-agents**: Builder, Judge and Diagnoser. The parent and the PR step run in your own session.
 
 Sub-agent rules:
-- **Sub-agents never spawn sub-agents** or other agents. Each role file says so. If one did, treat the pass as failed and note it in the progress file.
+- **Sub-agents never spawn sub-agents** or other agents. Each role file says so. If one did, fail the pass and note it.
 - The Builder and Diagnoser are resumed between passes (same agent each time). If a resume isn't possible, start a fresh one and log `agent restarted`.
 - The **Judge starts fresh every pass**: a new sub-agent with no memory of earlier verdicts. Never resume a Judge.
 - **The cap is enforced by you, from the progress file.** Sub-agents never count passes or decide whether to continue; `{{PASS}}` and `{{PASSES_LEFT}}` are information only.
@@ -68,7 +68,7 @@ Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working
 | `pr-draft.md` | Parent (P5: title, description, source, target) | Parent, developer |
 | `branch-proposal.md`, `setup-input.md`, `release-proposal.md` | Parent (S2 branch names; setup answers; release merge awaiting confirmation) | Parent on resume |
 
-Briefs hold paths and a few facts. Never paste chat or the Builder's reasoning into a brief.
+Briefs hold paths and a few facts, never chat or the Builder's reasoning.
 
 ## Placeholders you fill
 
@@ -94,7 +94,7 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 
 **Setup (once).** The progress file exists from the first step, so every human wait can be saved and resumed.
 1. `S1 REQUEST`: create `LOOP_DIR`, `request.md` (work item ID, the raw request, `Criteria: pending`), the progress header (`WORK_ITEM`, `REPO`, `BRANCH`, `BASE_BRANCH` and `BASE` = `pending`, `STARTED`) and `STATE: RUNNING | pass: 0`, and add `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (add a `.gitignore` line only if a `.linqx` file ever gets staged). Then fill `request.md`: title, acceptance criteria `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, write the questions under "Open questions" and `W1 WAIT` with role `criteria`; the loop starts only once there's a testable criterion.
-2. `S2 BRANCH`: ask which existing source branch and feature-branch name to use; suggest `unified_production` and `<id>-<short-desc>` for frac-pro-ops, and the checked-out branch plus the existing chat-ai naming convention for chat-ai. Record both exact names in `branch-proposal.md`; `W1 WAIT` with role `branch` for confirmation. Fetch the chosen source and cut from its latest commit (never push here), then set `BRANCH` and `BASE_BRANCH`. The developer may choose a different source branch or branch name. Skip only if already on this work item's branch with a clean tree.
+2. `S2 BRANCH`: ask which source branch to cut from with Cursor's interactive question card (`AskQuestion`; numbered plain-text fallback if unavailable), never cutting silently. Card options: frac-pro-ops clickable `unified_production` (default); chat-ai clickable `xena-qa` (default) and `xena-uat`; both add a free-text custom branch input. Confirm the feature-branch name (`<id>-<short-desc>` for frac-pro-ops; chat-ai's naming convention). Record both exact names in `branch-proposal.md`; `W1 WAIT` with role `branch`. Fetch the chosen source, cut from its latest commit (never push here), then set `BRANCH` and `BASE_BRANCH` to the exact chosen values. Skip only if already on this work item's branch, tree clean.
 3. `S3 BASE`: `BASE = git rev-parse HEAD`. Set once in the header, never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
 4. `S4 HEADER`: check that nothing in the header is still `pending`.
 
@@ -170,6 +170,6 @@ Pause (`W1 WAIT`) or `STOP`, and tell the developer.
 ## Open items (TODO)
 
 - **Sonar is parked** pending Rishabh's token. `validate.sh` shows S1 as SKIPPED, which never blocks a YES or a pass. See [references/local-sonar.md](references/local-sonar.md).
-- The loop overrides linqx-branching-strategy: frac-pro-ops allows a developer-chosen source/feature name and promotes feature → `release_<env>` → PR `release_<env>` → `unified_<env>`; chat-ai keeps its direct feature-branch PR to `BASE_BRANCH`.
-- The hook fired in the Cursor CLI (`--plugin-dir`); `tests/run-all.sh` passes on Linux and macOS (bash 3.2, BSD sed). The Windows path (`run-hook.cmd`, `cygpath`) is **untested**, and so is a marketplace install in the Cursor app and sub-agent sessions.
+- Source branch: the loop uses the linqx-branching-strategy card (S2). Promotion differs: frac-pro-ops goes feature → `release_<env>` → PR `release_<env>` → `unified_<env>`; chat-ai keeps its direct feature-branch PR to `BASE_BRANCH`.
+- The hook fired in the Cursor CLI (`--plugin-dir`); `tests/run-all.sh` passes on Linux and macOS. Untested: the Windows path (`run-hook.cmd`, `cygpath`), a marketplace install in the Cursor app, and sub-agent sessions.
 - A second `NEEDS_HUMAN` in one pass isn't spelled out.

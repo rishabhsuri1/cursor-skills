@@ -14,7 +14,7 @@ assert_file_contains "keeps license" "$S" "license: UNLICENSED"
 assert_file_contains "keeps metadata" "$S" "metadata:"
 assert_contains "rule description starts with Use when" "$(grep '^description:' "$PLUGIN_ROOT/rules/linqx-dev-loop.mdc")" 'description: "Use when'
 for h in "## When to use" "## Red Flags" "## State machine" "## Roles" "## Resuming after context loss" "## Parent rules"; do assert_file_contains "has section: $h" "$S" "$h"; done
-assert_file_contains "allows choosing a source branch" "$S" "developer may choose a different source branch"
+assert_file_contains "allows choosing a source branch (free-text custom branch on the card)" "$S" "free-text custom branch"
 assert_file_contains "requires separate promotion approval" "$S" "promotion-confirm"
 assert_file_contains "PR source and target are release to unified" "$S" 'to `unified_<env>`'
 assert_file_contains "cap note: Why 3" "$S" "**Why 3:**"
