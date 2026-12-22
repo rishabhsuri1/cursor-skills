@@ -183,12 +183,6 @@
       "license": "UNLICENSED"
     },
     {
-      "name": "linqx-dev-workflow",
-      "source": "team-custom/linqx-dev-workflow",
-      "description": "LINQX team skill + rule: end-to-end development workflow for a frac-pro-ops or chat-ai work item, from ADO intake, context and open questions through technical design (technical-design-doc-creator), implementation, self-check and check-in",
-      "license": "UNLICENSED"
-    },
-    {
       "name": "linqx-branching-strategy",
       "source": "team-custom/linqx-branching-strategy",
       "description": "LINQX team skill + rule: branching, merge and PR promotion strategy for frac-pro-ops (feature from unified_production, merge into release_qa / release_uat / release_preprod, PR to unified_qa / unified_uat / unified_preprod) and the chat-ai branch note",

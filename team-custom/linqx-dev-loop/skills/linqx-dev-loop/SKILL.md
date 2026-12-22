@@ -1,6 +1,6 @@
 ---
 name: linqx-dev-loop
-description: "Use when a developer asks to build, implement or fix a LINQX work item or request end to end in frac-pro-ops or chat-ai, e.g. 'run the dev loop for US 164772', 'implement AB#<id> and open a PR when it passes', 'build this with Builder and Judge', a work item ID plus an action verb, or to resume or answer a paused or interrupted linqx-dev-loop. Not for questions, reviews, research, docs, ADRs, estimations, quick edits, or when the developer drives each step by hand (use linqx-dev-workflow)."
+description: "Use when a developer asks to build, implement or fix a LINQX work item or request end to end in frac-pro-ops or chat-ai, e.g. 'run the dev loop for US 164772', 'implement AB#<id> and open a PR when it passes', 'build this with Builder and Judge', a work item ID plus an action verb, or to resume or answer a paused or interrupted linqx-dev-loop. Not for questions, reviews, research, docs, ADRs, estimations, or quick edits."
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
@@ -14,12 +14,12 @@ You are the **parent agent**. You run a fixed state machine, hand work to sub-ag
 
 Related skills (named, not linked):
 - **linqx-branching-strategy** (plugin of the same name): the single source of truth for branches: base branch, naming and cutting (sections 0–1), promotion, conflicts and PRs (2–6), remaining questions (7), chat-ai note.
-- **linqx-dev-workflow** (plugin of the same name): intake, ADO context, questions and design (Phases 1–4) must be done before setup. Phase 5 is what the Builder follows.
+- **Prerequisites (before setup):** ADO context, open questions and an approved design must be ready: **linqx-design-doc** (`.linqx/design/<work-item>/approved.md`) or an existing approved design doc.
 
 ## When to use
 
 - The developer wants a work item implemented end to end by sub-agents, with an independent check before any PR: run this loop.
-- A quick edit, or the developer drives each step: use linqx-dev-workflow instead.
+- A quick edit: handle directly without the loop.
 - A loop is paused or interrupted: resume it from the progress file.
 
 ## How it's triggered
@@ -80,7 +80,7 @@ Briefs hold paths and a few facts, never chat or the Builder's reasoning.
 | `{{FIX_PLAN}}` | path to the previous pass's `fix-plan.md` on pass 2+, `none` on pass 1 | builder |
 | `{{HEAD}}` | `git rev-parse HEAD` after the Builder returns | judge, diagnoser |
 | `{{STACKS}}` | a comma-separated list with **no spaces**, from `java`, `python`, `angular` (e.g. `java,angular`), from the design / files expected to change | builder |
-| `{{DESIGN_POINTERS}}` | paths or links to the approved design and ADO context from linqx-dev-workflow Phase 4 | builder |
+| `{{DESIGN_POINTERS}}` | `.linqx/design/<work-item>/approved.md` if present, else the approved design doc and ADO context | builder |
 | `{{VALIDATE_SH}}` | `<LINQX_DEV_LOOP_ROOT>/skills/linqx-dev-loop/scripts/validate.sh`, always run as `bash <path>` (Windows too); take the root from the `LINQX_DEV_LOOP_ROOT=` line the session hook put in your context | builder |
 | `{{PRIOR_PASS_LINES}}` | the `PASS` lines for passes before this one, verbatim, or `none` | diagnoser |
 | `{{PASSES_LEFT}}` | `5 - PASS` (1–4: the Diagnoser never runs after pass 5) | diagnoser |

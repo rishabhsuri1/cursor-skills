@@ -139,8 +139,6 @@ assert_file_contains "builder.md has Tier C" "$SK/roles/builder.md" "**Tier C**"
 assert_file_contains "builder.md references test-driven-development" "$SK/roles/builder.md" "test-driven-development"
 assert_file_contains "diagnoser.md covers validation:T1 triage" "$SK/roles/diagnoser.md" "validation:T1"
 assert_file_contains "diagnoser.md references TDD-EXEMPT: refactor" "$SK/roles/diagnoser.md" "TDD-EXEMPT: refactor"
-WORKFLOW_SK="$PLUGIN_ROOT/../linqx-dev-workflow/skills/linqx-dev-workflow/SKILL.md"
 SELFCHECK_SK="$PLUGIN_ROOT/../linqx-dev-self-check/skills/linqx-dev-self-check/SKILL.md"
-assert_file_contains "linqx-dev-workflow references test-driven-development" "$WORKFLOW_SK" "test-driven-development"
 assert_file_contains "linqx-dev-self-check references test-driven-development" "$SELFCHECK_SK" "test-driven-development"
 finish

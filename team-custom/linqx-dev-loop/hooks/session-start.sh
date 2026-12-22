@@ -47,7 +47,7 @@ It is a DEVELOPMENT request when it asks to implement or fix code for a work ite
 
 It is NOT a development request when it is a question (how does, explain, what is, why), a review, research, docs, an ADR, an estimation, or anything else that doesn'"'"'t ask for code changes. A work item ID alone, without an action verb, is not enough.
 
-If it IS a development request: load the linqx-dev-loop skill and follow it (it starts with setup S1 REQUEST and the linqx-dev-workflow prerequisites).
+If it IS a development request: load the linqx-dev-loop skill and follow it (it starts with setup S1 REQUEST and verifies the approved design / clear acceptance criteria).
 If it is NOT: ignore this gate and the linqx-dev-loop entirely, do nothing extra and don'"'"'t mention it. Handle the request as usual.
 If unsure, ask the developer one short question: run the linqx-dev-loop for this, yes or no.
 

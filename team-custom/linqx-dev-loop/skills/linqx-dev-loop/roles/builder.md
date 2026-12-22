@@ -31,7 +31,7 @@ The parent dispatches you once per pass: pass 1 from `request.md`, passes 2–5 
 1. Request and acceptance criteria `AC1..ACn`: `{{LOOP_DIR}}/request.md`
 2. Approved design / context: {{DESIGN_POINTERS}}
 3. The fix plan and the developer's answers from the Context table, when they are not `none`. Fix plan: address what it lists. Answers: they override anything they contradict in the request or the fix plan.
-4. How to implement: the **linqx-dev-workflow** skill, Phase 5. For any UI template, component, layout or style: **linqx-ux-designer**. The stack skills (Angular, Spring Boot, FastAPI, linqx-ops-offline-sync) apply as usual.
+4. How to implement: match existing module patterns, reuse existing helpers before adding new ones, make small coherent commits that each build, and keep any started dev services running (report each one's URL or port, start command, and how to stop). For any UI template, component, layout or style: **linqx-ux-designer**. The stack skills (Angular, Spring Boot, FastAPI, linqx-ops-offline-sync) apply as usual.
 
 If anything you need is missing or contradictory, stop and return `NEEDS_CONTEXT` with the question(s) in the report. Do not guess. The parent pauses the loop, asks the developer, saves the answer to `human-input.md` and resumes you in the **same pass**. Pausing doesn't use up a pass.
 
@@ -40,7 +40,8 @@ Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **be
 
 ### 2. Make changes
 - Keep the scope tight: only what `request.md` (pass 1) or `fix-plan.md` (pass 2+) needs. No unrelated refactors, formatting or "while I'm here" fixes. List anything out of scope under **Out of scope noticed** in the report instead.
-- Follow linqx-dev-workflow Phase 5: existing module patterns, reuse helpers, small coherent commits that each build.
+- Match existing module patterns, reuse existing helpers before adding new ones, and make small coherent commits that each build.
+- Keep any started dev services running (dev server, API, watcher, database): report each one's URL or port, the command that started it, and how to stop it. Don't stop them unless the developer asks.
 - UI work follows linqx-ux-designer (Color Admin / Bootstrap 4, Angular 9.1 APIs only).
 - Commit locally on `{{BRANCH}}`, with messages that use the repo's convention (e.g. `AB#{{WORK_ITEM}} <what>`).
 - **Stage only the files you meant to change**, by path (`git add <path>...`). Never `git add -A` or `git add .`, and don't commit generated files, build output or caches.
