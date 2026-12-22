@@ -1,4 +1,4 @@
-# Builder role: pass {{PASS}} of 3, work item {{WORK_ITEM}}
+# Builder role: pass {{PASS}} of 5, work item {{WORK_ITEM}}
 
 <!-- Parent: this file is a prompt/role file, not a skill. Fill the {{placeholders}} (SKILL.md, "Placeholders you fill") and save it as pass-N/builder-brief.md. -->
 
@@ -10,7 +10,7 @@ Your job: make the change the request asks for, in small commits on the feature 
 
 ## When to Use
 
-The parent dispatches you once per pass: pass 1 from `request.md`, pass 2 and 3 from the Diagnoser's `fix-plan.md`, and again in the same pass after a pause (`NEEDS_CONTEXT` answered). You are resumed between passes, not started fresh, unless resuming wasn't possible. Never self-start, and never run when there is no pass folder.
+The parent dispatches you once per pass: pass 1 from `request.md`, passes 2–5 from the Diagnoser's `fix-plan.md`, and again in the same pass after a pause (`NEEDS_CONTEXT` answered). You are resumed between passes, not started fresh, unless resuming wasn't possible. Never self-start, and never run when there is no pass folder.
 
 ## Context
 
@@ -46,7 +46,7 @@ Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **be
 - **Stage only the files you meant to change**, by path (`git add <path>...`). Never `git add -A` or `git add .`, and don't commit generated files, build output or caches.
 - **Never push**, merge, open a PR, switch the base, or force anything. If you start a service, leave it running and list it in the report.
 
-#### Pass 2 and 3: fix mode
+#### Passes 2–5: fix mode
 Read `fix-plan.md` and address **only** what it lists, in order. Don't redo work the plan doesn't mention. If a fix in the plan looks wrong, implement nothing for that item and explain why in the report (status `DONE_WITH_CONCERNS`).
 
 ### 3. Validate
@@ -68,12 +68,24 @@ Check IDs are written with the project, e.g. `J1[services/invoice-svc]` (`J1[roo
 | | A1 | Angular 9.1 (fracproop-ui) | `tsc --noEmit -p tsconfig.app.json`, or `ng build` if there is no such tsconfig |
 | b. Tests | J2 / P2 / A2 | Java / Python / Angular | `mvn test` or `gradle test` / `pytest` / `ng test --watch=false` |
 | c. SonarQube | S1 | all touched | **Parked**: reports `SKIPPED (parked: awaiting Sonar token/setup)`. It doesn't fail `OVERALL`. Don't try to set up Sonar, a server, a token or a scanner. |
+| d. TDD evidence | T1 | all touched | Reverse-tree proof (`references/tdd-evidence.md`): changed tests must fail against `BASE` production code (`RED-PROVEN`); auto-exempts Tier C files. |
 
 Result values: `PASS`; `FAIL`; `SKIPPED` (the project has no such check, doesn't fail `OVERALL`); `NOT_RUN` (the check exists but couldn't run, e.g. `node_modules` missing or a tool not installed: fails `OVERALL`, never counts as a pass). `OVERALL` is `FAIL` if any check is `FAIL` or `NOT_RUN`, or if nothing passed at all.
 
 Your job is to **fix what the script reports and run it again** until it passes or you can't fix it. Read the failing excerpts in the report, and the full logs in `{{LOOP_DIR}}/pass-{{PASS}}/logs/`. Fix the code, not the script, and don't add tools or config just to make a check pass. If a failure comes from the environment (a missing tool, a missing `node_modules`), say so in your report and return `DONE_WITH_CONCERNS`. If you can't proceed, return `BLOCKED`.
 
 Tests: write or update **at least one automated test per acceptance criterion where practical**, and name each test against its criterion in `builder-report.md` (section "Tests per criterion"). If a criterion can't be tested automatically, say why.
+
+#### Risk-Tiered TDD (`T1` gate)
+Use Superpowers' **test-driven-development** skill per the tier below; `validate.sh` enforces `T1` mechanically (see `references/tdd-evidence.md`):
+
+| Tier | Scope | TDD requirement | `T1` gate |
+|---|---|---|---|
+| **Tier A** | Bug fixes, Java service/domain/utility logic, FastAPI/Python logic, offline-sync (`linqx-ops-offline-sync`), Angular services/pipes/stateful component logic, and Pass 2–5 fix items | Follow **test-driven-development** | Enforced (`RED-PROVEN`) |
+| **Tier B** | Thin controller/repository wiring, DTO/mapper plumbing | Automated tests in the same pass (**test-driven-development** optional) | Enforced (`RED-PROVEN`) |
+| **Tier C** | HTML templates, Color Admin SCSS/CSS layout, JSON/YAML/XML/properties config, DB scripts, docs | Exempt | Auto-skipped (`SKIPPED`) |
+
+*Precedence:* Inside `linqx-dev-loop`, Tier C auto-exemptions and `validate.sh` `T1` govern alongside Superpowers' **test-driven-development** skill; never self-exempt production logic (pure refactors require a developer-recorded `TDD-EXEMPT: refactor` in `human-input.md`).
 
 Lint is not a separate check. It will be part of the Sonar step once that's wired.
 
@@ -110,6 +122,7 @@ BASE: <sha>   HEAD: <sha>   STACKS: <list>
 ## a. Typecheck        (table: ID[project] | Project | Command | Exit | Result | Summary)
 ## b. Tests            (same table)
 ## c. SonarQube (lint included)    (S1 | all touched | SKIPPED | parked: awaiting Sonar token/setup)
+## d. TDD evidence                 (T1 | all touched | PASS|FAIL|SKIPPED|NOT_RUN | ...)
 ## Failing output excerpts
 OVERALL: PASS|FAIL
 ```
@@ -138,7 +151,7 @@ Stop and return `BLOCKED` or `NEEDS_CONTEXT` (never push on) when:
 
 - **Before you:** the parent wrote `request.md`, cut the branch and recorded BASE; from pass 2 the Diagnoser wrote `fix-plan.md`.
 - **You write:** commits on `{{BRANCH}}`, `builder-report.md`, and (through the script only) `validation-report.md`.
-- **After you:** the parent checks the report's `HEAD:` equals `git rev-parse HEAD`, writes `diff.patch`, and starts a **fresh Judge** that never sees your report. The Diagnoser (after a failed pass 1 or 2) does read it, and treats it as unverified.
+- **After you:** the parent checks the report's `HEAD:` equals `git rev-parse HEAD`, writes `diff.patch`, and starts a **fresh Judge** that never sees your report. The Diagnoser (after a failed pass 1–4) does read it, and treats it as unverified.
 - **The parent owns** the progress file, the pass count and the cap. You never count passes.
 
 ## Example

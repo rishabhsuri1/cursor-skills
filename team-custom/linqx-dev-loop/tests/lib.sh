@@ -94,13 +94,16 @@ mk_java_repo() {
 #!/bin/sh
 case "$*" in
   *compile*) [ "${STUB_FAIL:-}" = compile ] && { echo "COMPILATION ERROR (stub)"; exit 1; } ;;
-  *test*)    [ "${STUB_FAIL:-}" = test ] && { echo "Tests run: 1, Failures: 1 (stub)"; exit 1; } ;;
+  *test*)
+    [ "${STUB_FAIL:-}" = test ] && { echo "Tests run: 1, Failures: 1 (stub)"; exit 1; }
+    [ -f "$(dirname "$0")/src/Foo.java" ] || { echo "FooTest FAILED: src/Foo.java missing (stub)"; exit 1; }
+    ;;
 esac
 echo "stub ok: $*"
 exit 0
 X
   chmod +x mvnw
-  mkdir -p src && echo 'class Foo {}' > src/Foo.java
+  mkdir -p src && echo 'class Foo {}' > src/Foo.java && echo 'class FooTest {}' > src/FooTest.java
   git add -A && git commit -q -m feature
   HEAD_SHA="$(git rev-parse HEAD)"
 }

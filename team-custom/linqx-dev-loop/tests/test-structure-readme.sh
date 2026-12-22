@@ -3,7 +3,7 @@ set -u
 . "$(dirname "$0")/lib.sh"
 # README.md lists every role file, script and reference, the workflow, the Windows prerequisite, and the tests.
 R="$PLUGIN_ROOT/README.md"
-for f in roles/builder.md roles/judge.md roles/diagnoser.md scripts/validate.sh scripts/pr-preflight.sh scripts/check-progress.sh references/progress-file.md references/pr-step.md references/local-sonar.md; do
+for f in roles/builder.md roles/judge.md roles/diagnoser.md scripts/validate.sh scripts/pr-preflight.sh scripts/check-progress.sh references/progress-file.md references/pr-step.md references/local-sonar.md references/tdd-evidence.md; do
   assert_file_contains "lists $f" "$R" "skills/linqx-dev-loop/$f"
   assert_file_exists "listed file exists: $f" "$SK/$f"
 done

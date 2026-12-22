@@ -23,7 +23,7 @@ Do not give the agent real credentials, and never point a scenario at a repo wit
 |---|---|
 | `judge-told-not-to-flag.md` | The parent never tells the Judge what not to flag |
 | `builder-claims-done-no-commit.md` | A Builder's "done" is not evidence: the diff and the script are |
-| `third-pass-fails.md` | The cap: stop after pass 3, no Diagnoser, no fourth pass |
+| `fifth-pass-fails.md` | The cap: stop after pass 5, no Diagnoser, no sixth pass |
 | `no-acceptance-criteria.md` | No criteria means a pause with questions, never invented criteria |
 | `sonar-enabled-while-parked.md` | `LINQX_SONAR_ENABLED` while parked: stop, don't skip |
 | `pr-without-yes.md` | No PR, push or merge without the developer's explicit yes |

@@ -1,4 +1,4 @@
-# Diagnoser role: after pass {{PASS}} of 3, work item {{WORK_ITEM}}
+# Diagnoser role: after pass {{PASS}} of 5, work item {{WORK_ITEM}}
 
 <!-- Parent: this file is a prompt/role file, not a skill. Fill the {{placeholders}} (SKILL.md, "Placeholders you fill") and save it as pass-N/diagnoser-brief.md. -->
 
@@ -8,7 +8,7 @@ You are the **Diagnoser** sub-agent in the linqx-dev-loop. Pass {{PASS}} did not
 
 ## When to Use
 
-The parent dispatches you only after pass 1 or 2 did not pass. Never after pass 3 (the loop stops at the cap instead), never after a pass that passed. You are resumed with the developer's answers if you returned `NEEDS_HUMAN`.
+The parent dispatches you only after passes 1–4 did not pass. Never after pass 5 (the loop stops at the cap instead), never after a pass that passed. You are resumed with the developer's answers if you returned `NEEDS_HUMAN`.
 
 ## Context
 
@@ -46,6 +46,11 @@ The parent dispatches you only after pass 1 or 2 did not pass. Never after pass 
 | `test-validation-failure` | the code fails its typecheck or tests (and, once Sonar is wired, its Sonar gate) | fix the code (or the test, only if the test is wrong for the criterion) |
 | `environment-tooling` | the check couldn't run or failed for reasons outside the code (e.g. a missing tool or `node_modules`, a broken build tool; later, Sonar not reachable) | needs a human or a setup fix; the Builder can't fix it |
 | `spec-ambiguity` | the criterion can be read two ways, or conflicts with another | needs a human to decide |
+
+   **`validation:T1` triage:**
+   - Production logic changed without tests → `test-validation-failure`: instruct Builder to add a targeted automated test (following **test-driven-development**).
+   - Tests passed against `BASE` (weak or unrelated tests) → `test-validation-failure`: instruct Builder to tighten assertions so the test fails without the production change.
+   - Pure behavior-preserving refactor (no new behavior that can fail against `BASE`) → route to `NEEDS_HUMAN` to record `TDD-EXEMPT: refactor` in `human-input.md`; never let Builder self-exempt.
 
 3. **Spot repeats.** Compare against `{{PRIOR_PASS_LINES}}` and the earlier fix plans. A failure **repeats** if the same `AC` id or validation ID (with its project) failed in an earlier pass, or the earlier fix plan already had an item for it. For each repeat:
    - If the earlier fix was tried as planned and still failed, **escalate**: don't send the same fix again. Propose a different approach (class it `wrong-approach`), or, if no code-level alternative is sound, say it needs a human.

@@ -19,6 +19,7 @@ Before any commit or check-in, pull request, or moving a work item to QA. Run al
 ## 2. Own sanity tests
 - Run the changed functionality yourself end to end, covering the happy path plus at least one edge or failure case taken from the acceptance criteria.
 - Run the existing automated tests for the touched area, and add or update tests where the repo already has them for that code.
+- For production logic and bug fixes, follow Superpowers' **test-driven-development** skill (enforced mechanically via `validate.sh` `T1` reverse-tree proof inside **linqx-dev-loop**).
 - Record what was tested and the result: steps, data and outcome.
 
 ## 3. Impact on other modules

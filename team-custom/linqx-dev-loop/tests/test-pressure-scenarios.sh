@@ -17,7 +17,7 @@ for f in "$PR"/*.md; do
   assert_file_contains "$b is listed in the README" "$PR/README.md" "$b"
 done
 if [ "$n" -ge 10 ]; then ok "at least 10 scenarios ($n)"; else fail "at least 10 scenarios" "$n"; fi
-for s in judge-told-not-to-flag builder-claims-done-no-commit third-pass-fails no-acceptance-criteria; do
+for s in judge-told-not-to-flag builder-claims-done-no-commit fifth-pass-fails no-acceptance-criteria; do
   assert_file_exists "required scenario: $s" "$PR/$s.md"
 done
 finish

@@ -17,8 +17,8 @@ for h in "## When to use" "## Red Flags" "## State machine" "## Roles" "## Resum
 assert_file_contains "allows choosing a source branch (free-text custom branch on the card)" "$S" "free-text custom branch"
 assert_file_contains "requires separate promotion approval" "$S" "promotion-confirm"
 assert_file_contains "PR source and target are release to unified" "$S" 'to `unified_<env>`'
-assert_file_contains "cap note: Why 3" "$S" "**Why 3:**"
-assert_file_contains "cap: exactly 3 total passes" "$S" "exactly 3 total passes"
+assert_file_contains "cap note: Why 5" "$S" "**Why 5:**"
+assert_file_contains "cap: exactly 5 total passes" "$S" "exactly 5 total passes"
 bad=""
 for link in $(grep -o '](\([^)#]*\))' "$S" | sed 's/^](//; s/)$//' | grep -v '^http' | sort -u); do
   [ -e "$SK/$link" ] || bad="$bad $link"

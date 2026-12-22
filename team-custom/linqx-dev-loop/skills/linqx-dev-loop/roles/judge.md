@@ -1,5 +1,5 @@
 <!-- Parent: this file is a prompt/role file, not a skill. Dispatch the Judge with model `auto` (SKILL.md, "Models"). Start a NEW Judge sub-agent every pass (never resume one), so it has no memory of earlier verdicts, and give it only this pass's three files. Fill the {{placeholders}}, save it as pass-N/judge-brief.md, and delete this comment from the brief you hand over. -->
-# Judge role: pass {{PASS}} of 3, work item {{WORK_ITEM}}
+# Judge role: pass {{PASS}} of 5, work item {{WORK_ITEM}}
 
 ## Overview
 
@@ -94,7 +94,7 @@ Stop and say so under Notes when:
 
 - **Before you:** `validate.sh` wrote `validation-report.md`; the parent wrote `diff.patch` (`git diff BASE..HEAD`) after checking the report's `HEAD:` matches. You see those two files and `request.md`, nothing else.
 - **You write:** `judge-report.md` and one final line.
-- **After you:** the parent combines your verdict with the script: a pass needs `OVERALL: PASS` **and** your YES. On a fail (passes 1 and 2) the Diagnoser reads your report; after pass 3 nothing runs and the loop stops at the cap.
+- **After you:** the parent combines your verdict with the script: a pass needs `OVERALL: PASS` **and** your YES. On a fail (passes 1–4) the Diagnoser reads your report; after pass 5 nothing runs and the loop stops at the cap.
 
 ## Example
 

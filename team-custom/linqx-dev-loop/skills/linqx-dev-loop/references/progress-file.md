@@ -45,10 +45,10 @@ Append a new `STATE:` line whenever the state changes: `RUNNING` when a pass sta
 ```
 PASS <N>: <BASE short sha>..<HEAD short sha> | validation: <PASS|FAIL|SKIPPED> | judge: <YES|NO|n/a> | note: <one line>
 ```
-- Written when a pass closes: after the Judge (the pass passed, or it is the cap pass 3), after a Diagnoser `FIXABLE` (pass 1 or 2), or after a Builder `BLOCKED` (`validation: SKIPPED`, `judge: n/a`, the reason in the note). Never for a pause.
+- Written when a pass closes: after the Judge (the pass passed, or it is the cap pass 5), after a Diagnoser `FIXABLE` (passes 1–4), or after a Builder `BLOCKED` (`validation: SKIPPED`, `judge: n/a`, the reason in the note). Never for a pause.
 - `validation` is the last line of the script's `validation-report.md` (`SKIPPED` only when the script never ran); it counts only if the report's `HEAD:` equals the HEAD used for `diff.patch`. `judge` is the Judge's `VERDICT`. The commit range is `BASE..HEAD` of that pass.
 - **Pass count = number of `PASS` lines.** That is how the parent enforces the cap. A pause never uses a pass up.
-- **Why the cap is 3 total passes.** It bounds cost and rules out endless loops. It also balances thoroughness: pass 2 fixes what the Diagnoser found in pass 1, pass 3 is the last chance to fix what pass 2 missed, and a third failure usually means the request, the acceptance criteria or the design needs a human, not a fourth attempt. This echoes Superpowers' systematic-debugging ("3+ fixes failed: question the architecture"). It **deliberately differs** from Superpowers' subagent-driven-development, which repeats review and fix "until approved" with no number; here the developer, not the loop, decides what happens after a `cap` stop.
+- **Why the cap is 5 total passes.** It bounds cost and rules out endless loops while giving complex multi-stack changes enough room to converge: passes 2–5 each address the Diagnoser's fix plan, and a fifth failure usually means the request, the acceptance criteria or the design needs a human, not a sixth attempt. This echoes Superpowers' systematic-debugging ("3+ fixes failed: question the architecture"). It **deliberately differs** from Superpowers' subagent-driven-development, which repeats review and fix "until approved" with no number; here the developer, not the loop, decides what happens after a `cap` stop.
 
 ### 2.4 Where the questions and answers live (never in the progress file)
 
@@ -72,11 +72,13 @@ Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser
 │   ├── diff.patch             parent, git diff BASE..HEAD
 │   ├── judge-brief.md         parent → fresh Judge
 │   ├── judge-report.md        Judge (functionality only), ends with OVERALL: YES|NO
-│   ├── diagnoser-brief.md     parent → Diagnoser (after pass 1 or 2 only)
-│   ├── fix-plan.md            Diagnoser (after pass 1 or 2 only)
+│   ├── diagnoser-brief.md     parent → Diagnoser (after passes 1–4 only)
+│   ├── fix-plan.md            Diagnoser (after passes 1–4 only)
 │   └── human-input.md         developer's answers verbatim (only if paused)
 ├── pass-2/ …
-└── pass-3/ …
+├── pass-3/ …
+├── pass-4/ …
+└── pass-5/ …
 ```
 
 ## 4. Resume
@@ -125,4 +127,4 @@ STATE: PASSED | pass: 2 | pr: https://dev.azure.com/…/pullrequest/21234
 ```
 While the loop waited for the developer, the last line was the `PAUSED` one. Reading only the header and the last `STATE:` line is enough to resume.
 
-A stop at the cap ends with three `PASS` lines and `STATE: STOPPED | pass: 3 | reason: cap`; the exhaustion report (SKILL.md) carries the details. A chat-ai header differs only in its values (`REPO: chat-ai`, `BRANCH: story/us-165423-genie-sql-fallback`, `BASE_BRANCH: xena-qa`, the branch that was checked out at S2; the PR goes back into it).
+A stop at the cap ends with five `PASS` lines and `STATE: STOPPED | pass: 5 | reason: cap`; the exhaustion report (SKILL.md) carries the details. A chat-ai header differs only in its values (`REPO: chat-ai`, `BRANCH: story/us-165423-genie-sql-fallback`, `BASE_BRANCH: xena-qa`, the branch that was checked out at S2; the PR goes back into it).

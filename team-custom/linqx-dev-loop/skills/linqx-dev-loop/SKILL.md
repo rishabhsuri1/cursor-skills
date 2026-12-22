@@ -37,7 +37,7 @@ Sub-agents skip the gate (`<SUBAGENT-STOP>`, plus a line in each brief). The hoo
 | Parent | you | auto | Runs the states below, owns the progress file, enforces the cap, relays pause questions, runs the PR step | this file |
 | Builder | sub-agent | auto | Plan, change, run [validate.sh](scripts/validate.sh), fix what it reports; tests per criterion; never writes `validation-report.md` | [roles/builder.md](roles/builder.md) |
 | Judge | sub-agent, **fresh each pass** | auto | Functionality only, from request, diff and validation report: YES/PARTIAL/NO per criterion, overall YES/NO | [roles/judge.md](roles/judge.md) |
-| Diagnoser | sub-agent | auto | Root cause per miss, repeat detection, minimal fix plan; only after pass 1 or 2 | [roles/diagnoser.md](roles/diagnoser.md) |
+| Diagnoser | sub-agent | auto | Root cause per miss, repeat detection, minimal fix plan; only after passes 1–4 | [roles/diagnoser.md](roles/diagnoser.md) |
 | Promotion / PR step | parent task, **not a sub-agent** | auto | After Judge YES and validation PASS: ask before promotion, handle release conflicts, then ask before the PR | [pr-preflight.sh](scripts/pr-preflight.sh), [references/pr-step.md](references/pr-step.md) |
 
 The role files are prompt files (Overview, When to Use, Process, Red Flags, Integration, Example), **not skills**. Each is the template for `pass-N/<role>-brief.md`: copy it, fill the placeholders, delete its leading `<!-- Parent: ... -->` comment, hand it over. All files: the plugin's `README.md`.
@@ -83,7 +83,7 @@ Briefs hold paths and a few facts, never chat or the Builder's reasoning.
 | `{{DESIGN_POINTERS}}` | paths or links to the approved design and ADO context from linqx-dev-workflow Phase 4 | builder |
 | `{{VALIDATE_SH}}` | `<LINQX_DEV_LOOP_ROOT>/skills/linqx-dev-loop/scripts/validate.sh`, always run as `bash <path>` (Windows too); take the root from the `LINQX_DEV_LOOP_ROOT=` line the session hook put in your context | builder |
 | `{{PRIOR_PASS_LINES}}` | the `PASS` lines for passes before this one, verbatim, or `none` | diagnoser |
-| `{{PASSES_LEFT}}` | `3 - PASS` (1 or 2: the Diagnoser never runs after pass 3) | diagnoser |
+| `{{PASSES_LEFT}}` | `5 - PASS` (1–4: the Diagnoser never runs after pass 5) | diagnoser |
 | `{{HUMAN_INPUT}}` | path to `pass-N/human-input.md` after a pause in this pass, else `none` | builder, diagnoser |
 
 `pr-preflight.sh` is in the same folder. If the `LINQX_DEV_LOOP_ROOT=` line is missing (the hook didn't run), look in `~/.cursor/plugins/cache/*/linqx-dev-loop/*/skills/linqx-dev-loop/scripts/` (newest), then `team-custom/linqx-dev-loop/skills/linqx-dev-loop/scripts/` in a cursor-skills checkout; else ask the developer. Fill each placeholder with the bare value, never a token or PAT. 
@@ -108,10 +108,10 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 8. `P3 DIFF`: `HEAD = git rev-parse HEAD`. **The report's `HEAD:` line must equal it**: the script only runs on a clean tree, so the report then describes exactly the commits the Judge will see. On a mismatch, re-run `validate.sh` yourself once (same `--base`, `--out`, `--stacks`) and re-read the result (this edits no code); if it still mismatches or exits 2, record `FAIL`. Write `pass-N/diff.patch` = `git diff BASE..HEAD`.
 9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md`, `diff.patch` and `validation-report.md`. Parse `VERDICT`.
    - **Pass = script `OVERALL: PASS` and Judge `YES`.** Both → write the `PASS` line → P5.
-   - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 3 → P6.
-   - Same, and N = 3 → write the `PASS` line → `STOP cap`. **The Diagnoser doesn't run after pass 3.**
+   - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 5 → P6.
+   - Same, and N = 5 → write the `PASS` line → `STOP cap`. **The Diagnoser doesn't run after pass 5.**
 10. `P5 PROMOTE / PR`: follow [references/pr-step.md](references/pr-step.md). **frac-pro-ops:** ask `promotion-confirm` before merging the feature branch into the selected `release_<env>`, resolving conflicts and pushing it; then check/safely resolve release-to-unified conflicts and ask `pr-confirm` before the PR from `release_<env>` to `unified_<env>`. **chat-ai:** retain its existing direct feature-branch PR to `BASE_BRANCH`. Append `STATE: PASSED | pass: N | pr: <url|pending manual creation|declined by developer>` → **end**.
-11. `P6 DIAGNOSER` (after pass 1 or 2 only): fill and dispatch the Diagnoser brief (after a pause: resume the same Diagnoser with `human-input.md`). Parse `DIAGNOSIS`.
+11. `P6 DIAGNOSER` (after passes 1–4 only): fill and dispatch the Diagnoser brief (after a pause: resume the same Diagnoser with `human-input.md`). Parse `DIAGNOSIS`.
     - `NEEDS_HUMAN` → `W1 WAIT` with role `diagnoser` and fix-plan's `Needs human` questions.
     - `FIXABLE` → write the `PASS` line → P0 (next pass).
 
@@ -125,18 +125,18 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 **Stop (terminal)**
 14. `STOP <reason>` (reason: `cap`, `blocked`, `ended-by-human`; `pass: 0` if it happens in setup): append `STATE: STOPPED | pass: N | reason: <reason>`, send the exhaustion report. No PR, no push, no further pass, and don't rule on open findings yourself.
 
-**How it ends:** `PASSED` after P5, `cap` after 3 failed passes (straight from P4 of pass 3), a Builder `BLOCKED`, or the developer ending it in a pause. `NEEDS_CONTEXT` and `NEEDS_HUMAN` only **pause**.
+**How it ends:** `PASSED` after P5, `cap` after 5 failed passes (straight from P4 of pass 5), a Builder `BLOCKED`, or the developer ending it in a pause. `NEEDS_CONTEXT` and `NEEDS_HUMAN` only **pause**.
 
-**Retry cap: exactly 3 total passes** (the first attempt counts). The parent counts `PASS` lines. A pass is counted only when its `PASS` line is written, so pauses never use one up.
+**Retry cap: exactly 5 total passes** (the first attempt counts). The parent counts `PASS` lines. A pass is counted only when its `PASS` line is written, so pauses never use one up.
 
-**Why 3:** it bounds cost and stops endless loops, and a third failure usually means the request or design needs a human (Superpowers' systematic-debugging: 3+ failed fixes, question the architecture). This deliberately differs from Superpowers' subagent-driven-development, which repeats until approved. See [references/progress-file.md](references/progress-file.md).
+**Why 5:** it bounds cost and stops endless loops, and a fifth failure usually means the request or design needs a human (Superpowers' systematic-debugging: 3+ failed fixes, question the architecture). This deliberately differs from Superpowers' subagent-driven-development, which repeats until approved. See [references/progress-file.md](references/progress-file.md).
 
 ## Exhaustion report (any STOP)
 
 Send to the developer, and keep the reason and pass in the `STOPPED` state line:
 1. Reason (`cap`, `blocked`, `ended-by-human`) and the pass it happened on.
-2. One row per pass: Builder status, validation PASS/FAIL (failing check IDs), Sonar result, Judge `met/total` and each NO/PARTIAL criterion, diagnosis outcome and item count (`n/a` for pass 3), and any pauses with their answers.
-3. The last Judge report: each NO/PARTIAL criterion with its Missing/Extra/Misunderstood finding, plus the failing validation rows. At `cap` there is no pass-3 fix plan.
+2. One row per pass: Builder status, validation PASS/FAIL (failing check IDs), Sonar result, Judge `met/total` and each NO/PARTIAL criterion, diagnosis outcome and item count (`n/a` for pass 5), and any pauses with their answers.
+3. The last Judge report: each NO/PARTIAL criterion with its Missing/Extra/Misunderstood finding, plus the failing validation rows. At `cap` there is no pass-5 fix plan.
 4. Branch state: feature branch, BASE, HEAD, `git log --oneline BASE..HEAD`, uncommitted changes, and whether the feature/release branch was pushed.
 5. What wasn't done (promotion/PR) and what would let the developer carry on.
 

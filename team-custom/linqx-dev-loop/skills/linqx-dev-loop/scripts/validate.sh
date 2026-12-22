@@ -5,13 +5,17 @@
 #   validate.sh --base <sha> --out <dir> [--stacks java,python,angular]
 #
 # Steps, in order:
-#   a. Typecheck (fails fast: if it fails, b and c are marked NOT_RUN)
+#   a. Typecheck (fails fast: if it fails, b is marked NOT_RUN and d is SKIPPED)
 #        java    compile + test-compile (mvn/gradle, wrapper if present)
 #        python  mypy if configured, else python3 -m compileall on the changed files
 #        angular tsc --noEmit -p tsconfig.app.json (or ng build if there's no tsconfig.app.json)
 #   b. Tests
 #        java    mvn/gradle test       python  pytest       angular  ng test --watch=false
 #   c. SonarQube: PARKED. Reports S1 SKIPPED and doesn't fail OVERALL (see the stub below).
+#   d. TDD evidence (T1): runs only when a and b passed. Builds a temp reverse tree (HEAD's changed
+#        tests + BASE's production logic) and runs only the changed tests; they must fail on BASE
+#        (RED-PROVEN). Auto-exempts UI layout/CSS/config/docs/DB scripts; human refactor exemption
+#        via "TDD-EXEMPT: refactor" in human-input.md.
 #   Then writes <out>/validation-report.md, ending in "OVERALL: PASS|FAIL".
 #
 # Result values: PASS, FAIL, SKIPPED (the project has no such check: doesn't fail OVERALL),
@@ -32,10 +36,11 @@
 # This script makes no network calls and writes nothing in the repo; the project's own build
 # tools write their usual (gitignored) output folders, and may fetch dependencies as they normally do.
 # Environment: LINQX_CHECK_TIMEOUT (seconds per check, default 1800), LINQX_NG_TEST_CMD (override
-# the Angular test command), LINQX_SONAR_ENABLED (default off; see the stub).
+# the Angular test command), LINQX_SONAR_ENABLED (default off; see the stub),
+# VALIDATE_TDD_RUNNER_CMD (optional test-only override for T1 reverse-tree runner).
 set -euo pipefail
 
-usage() { sed -n '2,33p' "$0" >&2; exit 2; }
+usage() { sed -n '2,38p' "$0" >&2; exit 2; }
 
 base="" out="" stacks_arg=""
 while [ $# -gt 0 ]; do
@@ -87,6 +92,20 @@ tmo=()   # empty when there is no `timeout` (stock macOS): expand it as "${tmo[@
 if command -v timeout >/dev/null 2>&1; then tmo=(timeout "$timeout_s"); fi
 
 changed="$(git diff --name-only --diff-filter=ACMR "$base_sha..HEAD")"
+changed_tdd="$(git diff --name-only --diff-filter=ACMRD "$base_sha..HEAD")"
+
+# ---------- cleanup for temp reverse worktree ----------
+tdd_wt=""
+tdd_tmp=""
+cleanup_tdd() {
+  if [ -n "$tdd_wt" ]; then
+    git -C "$root" worktree remove --force "$tdd_wt" >/dev/null 2>&1 || rm -rf "$tdd_wt"
+  fi
+  if [ -n "$tdd_tmp" ] && [ -d "$tdd_tmp" ]; then
+    rm -rf "$tdd_tmp"
+  fi
+}
+trap cleanup_tdd EXIT
 
 # ---------- helpers ----------
 # nearest_up <start dir> <file name>...: nearest ancestor (up to the repo root) holding one of the files.
@@ -99,15 +118,19 @@ nearest_up() {
     d="$(dirname "$d")"
   done
 }
-# wrapper_up <dir> <wrapper name> <fallback command>
-wrapper_up() {
-  local d="$1" w="$2" fb="$3"
+# wrapper_up_in <base_root> <dir> <wrapper name> <fallback command>
+wrapper_up_in() {
+  local br="$1" d="$2" w="$3" fb="$4"
   while :; do
-    [ -x "$root/$d/$w" ] && { echo "$root/$d/$w"; return; }
+    [ -x "$br/$d/$w" ] && { echo "$br/$d/$w"; return; }
     [ "$d" = "." ] && break
     d="$(dirname "$d")"
   done
   echo "$fb"
+}
+# wrapper_up <dir> <wrapper name> <fallback command>
+wrapper_up() {
+  wrapper_up_in "$root" "$1" "$2" "$3"
 }
 files_for() { # files_for <extension regex>: changed files matching
   printf '%s\n' "$changed" | grep -E "$1" || true
@@ -278,6 +301,234 @@ case "${LINQX_SONAR_ENABLED:-0}" in
     sonar_fail=1 ;;
 esac
 
+# ---------- d. TDD evidence (reverse-tree RED proof) ----------
+classify_tdd_file() { # prints: test | exempt | prod
+  local f="$1" base_f
+  base_f="$(basename "$f")"
+  case "$f" in .linqx/*) echo exempt; return ;; esac
+  # 1. Test files
+  case "$base_f" in
+    *.spec.ts|*.test.ts|*.spec.js|*.test.js|*Test.java|*Tests.java|*IT.java|test_*.py|*_test.py)
+      echo test; return ;;
+  esac
+  case "$f" in
+    tests/*|*/tests/*|src/test/*|*/src/test/*|__tests__/*|*/__tests__/*)
+      echo test; return ;;
+  esac
+  # 2. Auto-exempt files (UI templates, styles, config, docs, DB scripts, wrappers, CI)
+  case "$f" in
+    DBscripts/*|*/DBscripts/*|dbscripts/*|*/dbscripts/*|.azure-pipelines/*|*/.azure-pipelines/*)
+      echo exempt; return ;;
+  esac
+  case "$base_f" in
+    azure-pipelines*.yml|azure-pipelines*.yaml|Dockerfile*|docker-compose*|.gitignore|.gitattributes|.editorconfig|mvnw|mvnw.cmd|gradlew|gradlew.bat|pom.xml|build.gradle|build.gradle.kts)
+      echo exempt; return ;;
+    *.html|*.htm|*.scss|*.sass|*.css|*.less|*.json|*.yml|*.yaml|*.properties|*.xml|*.md|*.txt|*.svg|*.png|*.jpg|*.jpeg|*.gif|*.ico|*.woff|*.woff2|*.ttf|*.eot|*.map|*.lock)
+      echo exempt; return ;;
+  esac
+  # 3. Production logic files
+  case "$base_f" in
+    *.java|*.py|*.ts|*.js|*.sh)
+      echo prod; return ;;
+  esac
+  echo exempt
+}
+
+has_human_refactor_exempt() {
+  local cand
+  for cand in "$out/human-input.md" "$(dirname "$out")/human-input.md" "${LINQX_HUMAN_INPUT:-}"; do
+    [ -n "$cand" ] && [ -f "$cand" ] || continue
+    if grep -qE 'TDD-EXEMPT:[[:space:]]*refactor' "$cand" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+tdd_row=""
+tdd_log="$out/logs/T1-reverse-tree.log"
+if [ "$tc_failed" -eq 1 ] || [ "$fail_count" -gt 0 ] || [ "$notrun_count" -gt 0 ]; then
+  tdd_row="| T1 | all touched | SKIPPED | HEAD typecheck/tests did not pass (see a/b) |"
+else
+  tdd_prod="" tdd_tests=""
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    cls="$(classify_tdd_file "$f")"
+    case "$cls" in
+      prod) tdd_prod="${tdd_prod}${f}"$'\n' ;;
+      test) tdd_tests="${tdd_tests}${f}"$'\n' ;;
+    esac
+  done <<EOT
+$changed_tdd
+EOT
+  if [ -z "$tdd_prod" ]; then
+    tdd_row="| T1 | all touched | SKIPPED | exempt: no production logic files changed |"
+  elif [ -z "$tdd_tests" ]; then
+    if has_human_refactor_exempt; then
+      tdd_row="| T1 | all touched | SKIPPED | human refactor exemption (TDD-EXEMPT: refactor) |"
+    else
+      tdd_row="| T1 | all touched | FAIL | production logic changed without test changes |"
+      fail_count=$((fail_count + 1))
+      excerpts="$excerpts"$'\n'"### T1[all touched]"$'\n''```'$'\n'"Production logic files changed with no test file changes:"$'\n'"$(printf '%s' "$tdd_prod" | head -n 20)"$'\n''```'$'\n'
+    fi
+  else
+    # Both production logic and test files changed: build isolated reverse tree (HEAD tests + BASE prod).
+    tdd_tmp="$(mktemp -d "${TMPDIR:-/tmp}/linqx-tdd.XXXXXX")"
+    tdd_tree="$tdd_tmp/tree"
+    if git -C "$root" worktree add --detach "$tdd_tree" "$head_sha" >/dev/null 2>&1; then
+      tdd_wt="$tdd_tree"
+    else
+      mkdir -p "$tdd_tree"
+      git -C "$root" archive HEAD | tar -x -C "$tdd_tree"
+    fi
+    # Symlink node_modules for Angular projects if present in root and absent in reverse tree.
+    for p in $ng_projects; do
+      if [ -d "$root/$p/node_modules" ] && [ ! -e "$tdd_tree/$p/node_modules" ]; then
+        ln -s "$root/$p/node_modules" "$tdd_tree/$p/node_modules"
+      fi
+    done
+    # Restore ONLY changed production logic files to BASE (delete newly-added prod files).
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      if git -C "$root" cat-file -e "$base_sha:$f" 2>/dev/null; then
+        mkdir -p "$tdd_tree/$(dirname "$f")"
+        git -C "$root" show "$base_sha:$f" > "$tdd_tree/$f"
+        [ -x "$root/$f" ] && chmod +x "$tdd_tree/$f" || true
+      else
+        rm -f "$tdd_tree/$f"
+      fi
+    done <<EOT
+$tdd_prod
+EOT
+
+    : >"$tdd_log"
+    tdd_red_proven=0
+    tdd_ran=0
+    tdd_notrun=0
+    tdd_runner_override="${VALIDATE_TDD_RUNNER_CMD:-${LINQX_TDD_RUNNER_CMD:-}}"
+
+    if [ -n "$tdd_runner_override" ]; then
+      tdd_ran=1
+      rc=0
+      ( cd "$tdd_tree" && TDD_TREE="$tdd_tree" TDD_TEST_FILES="$tdd_tests" TDD_PROD_FILES="$tdd_prod" "${tmo[@]+"${tmo[@]}"}" sh -c "$tdd_runner_override" ) >>"$tdd_log" 2>&1 || rc=$?
+      if [ "$rc" -ne 0 ]; then tdd_red_proven=1; fi
+    else
+      # Run targeted tests per stack that has changed test files.
+      for p in $java_projects; do
+        jtests=""
+        while IFS= read -r tf; do
+          [ -n "$tf" ] || continue
+          case "$tf" in *.java) ;; *) continue ;; esac
+          if [ "$p" != "." ]; then case "$tf" in "$p"/*) ;; *) continue ;; esac; fi
+          cn="$(basename "$tf" .java)"
+          jtests="${jtests:+$jtests,}$cn"
+        done <<EOT
+$tdd_tests
+EOT
+        [ -n "$jtests" ] || continue
+        if [ -f "$tdd_tree/$p/pom.xml" ]; then
+          w="$(wrapper_up_in "$tdd_tree" "$p" mvnw mvn)"
+          if [ "$w" = mvn ] && ! command -v mvn >/dev/null 2>&1; then
+            tdd_notrun=1; echo "T1 java[$p]: mvn not found" >>"$tdd_log"
+          else
+            tdd_ran=1; rc=0
+            ( cd "$tdd_tree/$p" && "${tmo[@]+"${tmo[@]}"}" "$w" -B test "-Dtest=$jtests" -DfailIfNoTests=false ) >>"$tdd_log" 2>&1 || rc=$?
+            [ "$rc" -ne 0 ] && tdd_red_proven=1
+          fi
+        else
+          w="$(wrapper_up_in "$tdd_tree" "$p" gradlew gradle)"
+          if [ "$w" = gradle ] && ! command -v gradle >/dev/null 2>&1; then
+            tdd_notrun=1; echo "T1 java[$p]: gradle not found" >>"$tdd_log"
+          else
+            tdd_ran=1; rc=0
+            gargs=""
+            old_ifs="$IFS"; IFS=','
+            for cn in $jtests; do gargs="$gargs --tests $cn"; done
+            IFS="$old_ifs"
+            # shellcheck disable=SC2086
+            ( cd "$tdd_tree/$p" && "${tmo[@]+"${tmo[@]}"}" "$w" test $gargs ) >>"$tdd_log" 2>&1 || rc=$?
+            [ "$rc" -ne 0 ] && tdd_red_proven=1
+          fi
+        fi
+      done
+
+      for p in $py_projects; do
+        ptests=""
+        while IFS= read -r tf; do
+          [ -n "$tf" ] || continue
+          case "$tf" in *.py) ;; *) continue ;; esac
+          if [ "$p" = "." ]; then
+            rel="$tf"
+          else
+            case "$tf" in "$p"/*) rel="${tf#"$p"/}" ;; *) continue ;; esac
+          fi
+          [ -f "$tdd_tree/$p/$rel" ] || continue
+          ptests="${ptests:+$ptests }$rel"
+        done <<EOT
+$tdd_tests
+EOT
+        [ -n "$ptests" ] || continue
+        if [ -n "$PY" ] && "$PY" -m pytest --version >/dev/null 2>&1; then
+          tdd_ran=1; rc=0
+          # shellcheck disable=SC2086
+          ( cd "$tdd_tree/$p" && "${tmo[@]+"${tmo[@]}"}" "$PY" -m pytest -q $ptests ) >>"$tdd_log" 2>&1 || rc=$?
+          # pytest exit 5 = no tests collected (not RED-PROVEN); any other non-zero exit proves RED.
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 5 ]; then tdd_red_proven=1; fi
+        else
+          tdd_notrun=1; echo "T1 python[$p]: python or pytest not installed" >>"$tdd_log"
+        fi
+      done
+
+      for p in $ng_projects; do
+        ntests=""
+        while IFS= read -r tf; do
+          [ -n "$tf" ] || continue
+          case "$tf" in *.spec.ts|*.test.ts|*.spec.js|*.test.js) ;; *) continue ;; esac
+          if [ "$p" = "." ]; then
+            rel="$tf"
+          else
+            case "$tf" in "$p"/*) rel="${tf#"$p"/}" ;; *) continue ;; esac
+          fi
+          [ -f "$tdd_tree/$p/$rel" ] || continue
+          ntests="${ntests:+$ntests }--include=$rel"
+        done <<EOT
+$tdd_tests
+EOT
+        [ -n "$ntests" ] || continue
+        if [ ! -d "$tdd_tree/$p/node_modules" ]; then
+          tdd_notrun=1; echo "T1 angular[$p]: node_modules missing" >>"$tdd_log"
+        elif [ -n "${LINQX_NG_TEST_CMD:-}" ]; then
+          tdd_ran=1; rc=0
+          # shellcheck disable=SC2086
+          ( cd "$tdd_tree/$p" && "${tmo[@]+"${tmo[@]}"}" $LINQX_NG_TEST_CMD ) >>"$tdd_log" 2>&1 || rc=$?
+          [ "$rc" -ne 0 ] && tdd_red_proven=1
+        else
+          tdd_ran=1; rc=0
+          # shellcheck disable=SC2086
+          ( cd "$tdd_tree/$p" && "${tmo[@]+"${tmo[@]}"}" npx --no-install ng test --watch=false --browsers=ChromeHeadless $ntests ) >>"$tdd_log" 2>&1 || rc=$?
+          [ "$rc" -ne 0 ] && tdd_red_proven=1
+        fi
+      done
+    fi
+
+    if [ "$tdd_red_proven" -eq 1 ]; then
+      tdd_row="| T1 | all touched | PASS | RED-PROVEN: changed tests failed against BASE production code |"
+      pass_count=$((pass_count + 1))
+    elif [ "$tdd_notrun" -eq 1 ]; then
+      tdd_row="| T1 | all touched | NOT_RUN | runner unavailable for reverse-tree check |"
+      notrun_count=$((notrun_count + 1))
+    elif [ "$tdd_ran" -eq 0 ]; then
+      tdd_row="| T1 | all touched | FAIL | no runnable tests matched changed test files |"
+      fail_count=$((fail_count + 1))
+      excerpts="$excerpts"$'\n'"### T1[all touched]"$'\n''```'$'\n'"No targeted test runner matched the changed test files:"$'\n'"$(printf '%s' "$tdd_tests" | head -n 20)"$'\n''```'$'\n'
+    else
+      tdd_row="| T1 | all touched | FAIL | tests passed without production change (weak or unrelated tests) |"
+      fail_count=$((fail_count + 1))
+      excerpts="$excerpts"$'\n'"### T1[all touched]"$'\n''```'$'\n'"$(tail -n 40 "$tdd_log")"$'\n''```'$'\n'
+    fi
+  fi
+fi
+
 # ---------- report ----------
 overall=PASS
 [ "$fail_count" -gt 0 ] && overall=FAIL
@@ -311,6 +562,11 @@ tmp="$(mktemp "$out/.validation-report.XXXXXX")"
   echo "| ID | Project | Result | Summary |"
   echo "|---|---|---|---|"
   echo "$sonar_row"
+  echo
+  echo "## d. TDD evidence"
+  echo "| ID | Project | Result | Summary |"
+  echo "|---|---|---|---|"
+  echo "$tdd_row"
   echo
   echo "## Failing output excerpts"
   if [ -n "$excerpts" ]; then printf '%s\n' "$excerpts"; else echo "none"; fi
