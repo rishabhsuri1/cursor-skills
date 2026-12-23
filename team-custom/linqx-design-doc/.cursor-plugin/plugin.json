@@ -1,0 +1,8 @@
+{
+  "name": "linqx-design-doc",
+  "description": "LINQX team skill + rule: design document for a frac-pro-ops or chat-ai ADO story, from read-only ADO intake, a read-only architecture graph lookup and pinned-branch, line-cited code evidence, in the LINQX template (AC-mapped goals, detailed design per AC, component change list, testing/rollout, AI-assisted effort proposal, open questions); versioned drafts under .linqx/design/ with a human sign-off gate that writes docs/designs/<work-item>/approved.md for linqx-dev-loop",
+  "version": "0.1.0",
+  "author": { "name": "Rishabh Suri" },
+  "license": "UNLICENSED",
+  "keywords": ["design-doc", "azure-devops", "linqx", "architecture-graph", "sign-off", "frac-pro-ops", "chat-ai"]
+}

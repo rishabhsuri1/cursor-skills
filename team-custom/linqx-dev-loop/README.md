@@ -1,6 +1,6 @@
 # linqx-dev-loop
 
-LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaffold). A parent agent runs a fixed state machine: a **Builder** sub-agent changes the code, a script validates it, a fresh **Judge** checks the diff against the request, a **Diagnoser** plans the fix after a miss, and after a passing pass the feature is promoted and a PR is raised per linqx-branching-strategy. The loop is capped at 5 passes. Briefs go to the sub-agents as files, and a progress file survives context loss. The roles are prompt files, not skills.
+LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaffold). A parent agent runs a fixed state machine: a **Builder** sub-agent changes the code, a script validates it, a fresh **Judge** checks the diff against the request and the approved design (`docs/designs/<work-item>/approved.md` from linqx-design-doc), a **Diagnoser** plans the fix after a miss, and after a passing pass the feature is promoted and a PR is raised per linqx-branching-strategy. The loop is capped at 5 passes. Briefs go to the sub-agents as files, and a progress file survives context loss. The roles are prompt files, not skills.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaf
 6. **P1 BUILDER.** Fill and dispatch `roles/builder.md`: plan, change, commit, run `validate.sh`, fix what it reports.
 7. **P2 GATE.** Read `validation-report.md` (written by the script, `OVERALL: PASS|FAIL`).
 8. **P3 DIFF.** Check the report's `HEAD:` equals `git rev-parse HEAD`; write `diff.patch` (`BASE..HEAD`).
-9. **P4 JUDGE.** A new Judge (`roles/judge.md`) sees only the request, the diff and the validation report. A pass needs script PASS **and** Judge YES.
+9. **P4 JUDGE.** A new Judge (`roles/judge.md`) sees only the request, the diff, the validation report and the approved design (`docs/designs/<work-item>/approved.md`, when present); it verifies every acceptance criterion and the component change list against the design, and, when `graph/` exists, that graph updates match structural code changes and hold no secrets. A pass needs script PASS **and** Judge YES.
 10. **P5 PROMOTE / PR.** Delegate to linqx-branching-strategy (sections 2–6): for frac-pro-ops merge feature → `release_<env>`, resolve conflicts on it, push it, then raise the PR `release_<env>` → `unified_<env>`, with no separate promotion or PR confirmation. Pause only when linqx-branching-strategy itself asks (a conflict touching someone else's code, production promotion, or chat-ai merge/PR targets). Chat-ai keeps its direct feature-branch PR to `BASE_BRANCH`.
 11. **P6 DIAGNOSER.** After a failed pass 1–4: `roles/diagnoser.md` writes `fix-plan.md`; back to step 5. After pass 5: stop at the cap.
 12. **Pause and resume.** Any human question saves state, pauses (no pass used) and resumes from the header and the last `STATE:` line. **Stop** reasons: `cap`, `blocked`, `ended-by-human`.
@@ -34,8 +34,8 @@ LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.1.0, scaf
 | `hooks/session-start.sh` | Injects the gate, the plugin path, the role files and any paused or running loop note |
 | `rules/linqx-dev-loop.mdc` | Fallback rule with the same development-request criteria where the hook doesn't run |
 | `skills/linqx-dev-loop/SKILL.md` | The parent orchestrator: state machine, pause and resume, Red Flags, cap |
-| `skills/linqx-dev-loop/roles/builder.md` | Builder role file (prompt file, template for `pass-N/builder-brief.md`) |
-| `skills/linqx-dev-loop/roles/judge.md` | Judge role file: functionality only, never sees the Builder's report |
+| `skills/linqx-dev-loop/roles/builder.md` | Builder role file (prompt file, template for `pass-N/builder-brief.md`); implements against `docs/designs/<work-item>/approved.md` and updates `graph/<module>.yaml` directly on the feature branch when a structural change needs it |
+| `skills/linqx-dev-loop/roles/judge.md` | Judge role file: functionality only, never sees the Builder's report; checks the diff against the approved design and the architecture graph |
 | `skills/linqx-dev-loop/roles/diagnoser.md` | Diagnoser role file: root cause, repeat detection, minimal fix plan |
 | `skills/linqx-dev-loop/scripts/validate.sh` | Deterministic typecheck and tests; refuses a dirty tree; Sonar parked |
 | `skills/linqx-dev-loop/scripts/pr-preflight.sh` | PR preflight: refuses unless the last pass shows validation PASS and judge YES; never pushes without `--push` |

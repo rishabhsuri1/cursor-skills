@@ -30,13 +30,14 @@ The parent dispatches you once per pass: pass 1 from `request.md`, passes 2–5 
 ### Read first
 1. Request and acceptance criteria `AC1..ACn`: `{{LOOP_DIR}}/request.md`
 2. Approved design / context: {{DESIGN_POINTERS}}
+   When this names `docs/designs/<work-item>/approved.md` (the linqx-design-doc handoff), implement against it: follow its detailed design (section 4) and its component-by-component change list (section 5), and cover every acceptance criterion in its section 1.1. If it is missing or contradicts `request.md`, say so in the report; never edit it.
 3. The fix plan and the developer's answers from the Context table, when they are not `none`. Fix plan: address what it lists. Answers: they override anything they contradict in the request or the fix plan.
 4. How to implement: match existing module patterns, reuse existing helpers before adding new ones, make small coherent commits that each build, and keep any started dev services running (report each one's URL or port, start command, and how to stop). For any UI template, component, layout or style: **linqx-ux-designer**. The stack skills (Angular, Spring Boot, FastAPI, linqx-ops-offline-sync) apply as usual.
 
 If anything you need is missing or contradictory, stop and return `NEEDS_CONTEXT` with the question(s) in the report. Do not guess. The parent pauses the loop, asks the developer, saves the answer to `human-input.md` and resumes you in the **same pass**. Pausing doesn't use up a pass.
 
 ### 1. Plan
-Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **before** changing code. Each step names the files it will touch and the `AC` ids it serves. Pass 2+: one step per item in `fix-plan.md`, in its order.
+Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **before** changing code. Each step names the files it will touch and the `AC` ids it serves. For multi-file or cross-layer changes, each step also names its exact test file(s) and the key interface signatures it produces or consumes (endpoints, method signatures, DTOs) before any code is written. Pass 2+: one step per item in `fix-plan.md`, in its order.
 
 ### 2. Make changes
 - Keep the scope tight: only what `request.md` (pass 1) or `fix-plan.md` (pass 2+) needs. No unrelated refactors, formatting or "while I'm here" fixes. List anything out of scope under **Out of scope noticed** in the report instead.
@@ -46,6 +47,14 @@ Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **be
 - Commit locally on `{{BRANCH}}`, with messages that use the repo's convention (e.g. `AB#{{WORK_ITEM}} <what>`).
 - **Stage only the files you meant to change**, by path (`git add <path>...`). Never `git add -A` or `git add .`, and don't commit generated files, build output or caches.
 - **Never push**, merge, open a PR, switch the base, or force anything. If you start a service, leave it running and list it in the report.
+
+#### Architecture graph (`graph/`), when the repo has one
+If `graph/` exists in the repo and your implementation adds, removes or changes an API endpoint, service/component, Angular UI screen, Kafka topic or MongoDB collection:
+- Update the affected `graph/<module>.yaml` file(s) **directly on the feature branch**, in the same pass, following the conventions already used in those files (node IDs, `type`, `path`, `route` / `gateway_route`, edges). If you added a new module, also add it to `graph/_modules.yaml`. Update edges in other modules' files when a cross-module caller or dependency changed.
+- Keep the graph consistent with the code you committed: every `path` must exist, and node IDs and edge endpoints must resolve. If the repo has a graph validator, run it.
+- **Never commit secrets into `graph/`**: no tokens, passwords, keys, connection strings, SAS signatures or secret config values; record key names only.
+- Commit the graph changes with your code (stage them by path). There is no separate graph patch file or extra approval step: the PR review covers the graph changes. Mention the updated graph files under "Files touched".
+- If `graph/` doesn't exist, or the module isn't mapped yet, change nothing under `graph/` and note it under Concerns.
 
 #### Passes 2–5: fix mode
 Read `fix-plan.md` and address **only** what it lists, in order. Don't redo work the plan doesn't mention. If a fix in the plan looks wrong, implement nothing for that item and explain why in the report (status `DONE_WITH_CONCERNS`).
@@ -175,6 +184,7 @@ A missing `node_modules` instead gives `STATUS: DONE_WITH_CONCERNS | ... | valid
 
 ## Don't
 - Don't dispatch sub-agents or start other agents.
+- Don't put secrets in `graph/`, and don't create a separate graph patch file instead of updating `graph/` directly.
 - Don't change ADO state: no work item edits, comments, state changes, PRs, pushes, or service hooks.
 - Don't write or edit `validation-report.md`, and don't edit `validate.sh` or its logs.
 - Don't edit `progress.md`, `request.md` or another pass's files.

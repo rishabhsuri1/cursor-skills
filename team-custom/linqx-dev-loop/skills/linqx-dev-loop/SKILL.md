@@ -14,7 +14,7 @@ You are the **parent agent**. You run a fixed state machine, hand work to sub-ag
 
 Related skills (named, not linked):
 - **linqx-branching-strategy** (plugin of the same name): the single source of truth for branches: base branch, naming and cutting (sections 0–1), promotion, conflicts and PRs (2–6), remaining questions (7), chat-ai note.
-- **Prerequisites (before setup):** ADO context, open questions and an approved design must be ready: **linqx-design-doc** (`.linqx/design/<work-item>/approved.md`) or an existing approved design doc.
+- **Prerequisites (before setup):** ADO context, open questions and an approved design must be ready: **linqx-design-doc** (`docs/designs/<work-item>/approved.md`) or an existing approved design doc.
 
 ## When to use
 
@@ -80,7 +80,7 @@ Briefs hold paths and a few facts, never chat or the Builder's reasoning.
 | `{{FIX_PLAN}}` | path to the previous pass's `fix-plan.md` on pass 2+, `none` on pass 1 | builder |
 | `{{HEAD}}` | `git rev-parse HEAD` after the Builder returns | judge, diagnoser |
 | `{{STACKS}}` | a comma-separated list with **no spaces**, from `java`, `python`, `angular` (e.g. `java,angular`), from the design / files expected to change | builder |
-| `{{DESIGN_POINTERS}}` | `.linqx/design/<work-item>/approved.md` if present, else the approved design doc and ADO context | builder |
+| `{{DESIGN_POINTERS}}` | `docs/designs/<work-item>/approved.md` if present, else the approved design doc and ADO context | builder, judge |
 | `{{VALIDATE_SH}}` | `<LINQX_DEV_LOOP_ROOT>/skills/linqx-dev-loop/scripts/validate.sh`, always run as `bash <path>` (Windows too); take the root from the `LINQX_DEV_LOOP_ROOT=` line the session hook put in your context | builder |
 | `{{PRIOR_PASS_LINES}}` | the `PASS` lines for passes before this one, verbatim, or `none` | diagnoser |
 | `{{PASSES_LEFT}}` | `5 - PASS` (1–4: the Diagnoser never runs after pass 5) | diagnoser |
@@ -106,7 +106,7 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
    - `NEEDS_CONTEXT` → `W1 WAIT`, role `builder` (the report's "Questions for the developer").
 7. `P2 GATE`: read the last line of `validation-report.md` (written by `validate.sh`). Exit 0 and 1 are quality results. **Exit 2 (bad usage, or a dirty working tree) is not a quality FAIL**: no check ran. A missing report or `OVERALL` line means the script didn't finish, so resume the Builder once in the same pass to commit and re-run; if there's still none, record `FAIL`. Record PASS/FAIL for the progress file. **A script FAIL doesn't skip the Judge**: the Judge still runs so the Diagnoser gets both signals. While Sonar is parked, a Sonar `SKIPPED` is expected: it never fails the script, never blocks a Judge YES and never blocks a pass.
 8. `P3 DIFF`: `HEAD = git rev-parse HEAD`. **The report's `HEAD:` line must equal it**: the script only runs on a clean tree, so the report then describes exactly the commits the Judge will see. On a mismatch, re-run `validate.sh` yourself once (same `--base`, `--out`, `--stacks`) and re-read the result (this edits no code); if it still mismatches or exits 2, record `FAIL`. Write `pass-N/diff.patch` = `git diff BASE..HEAD`.
-9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md`, `diff.patch` and `validation-report.md`. Parse `VERDICT`.
+9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md`, `diff.patch`, `validation-report.md` and `{{DESIGN_POINTERS}}` (never the Builder report). Parse `VERDICT`.
    - **Pass = script `OVERALL: PASS` and Judge `YES`.** Both → write the `PASS` line → P5.
    - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 5 → P6.
    - Same, and N = 5 → write the `PASS` line → `STOP cap`. **The Diagnoser doesn't run after pass 5.**

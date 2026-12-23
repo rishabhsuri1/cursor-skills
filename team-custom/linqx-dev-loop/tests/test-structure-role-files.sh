@@ -22,6 +22,13 @@ assert_file_contains "diagnoser: diagnosis line" "$SK/roles/diagnoser.md" "DIAGN
 assert_file_contains "judge forbids builder-report.md" "$SK/roles/judge.md" "don't read \`builder-report.md\`"
 inputs="$(sed -n '/^## Your inputs/,/^## Process/p' "$SK/roles/judge.md" | grep -E '^[0-9]\.')"
 assert_not_contains "judge's numbered inputs don't include builder-report" "$inputs" "builder-report"
-assert_eq "judge has exactly three inputs" 3 "$(printf '%s\n' "$inputs" | grep -c .)"
+assert_eq "judge has exactly four inputs (request, diff, validation report, approved design)" 4 "$(printf '%s\n' "$inputs" | grep -c .)"
+assert_contains "judge's fourth input is the approved design via DESIGN_POINTERS" "$inputs" '{{DESIGN_POINTERS}}'
+assert_file_contains "judge checks design compliance against docs/designs/<work-item>/approved.md" "$SK/roles/judge.md" 'docs/designs/<work-item>/approved.md'
+assert_file_contains "judge verifies graph updates" "$SK/roles/judge.md" 'graph/<module>.yaml'
+assert_file_contains "builder implements against docs/designs/<work-item>/approved.md" "$SK/roles/builder.md" 'docs/designs/<work-item>/approved.md'
+assert_file_contains "builder updates graph directly" "$SK/roles/builder.md" 'graph/<module>.yaml'
+assert_file_lacks "builder has no graph-patch.md gate" "$SK/roles/builder.md" 'graph-patch.md'
+assert_file_contains "DESIGN_POINTERS row names docs/designs/<work-item>/approved.md" "$SK/SKILL.md" '| `{{DESIGN_POINTERS}}` | `docs/designs/<work-item>/approved.md` if present' 
 if [ -d "$SK/templates" ]; then fail "old templates/ folder is gone"; else ok "old templates/ folder is gone"; fi
 finish

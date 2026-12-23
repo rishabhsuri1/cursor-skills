@@ -1,0 +1,6 @@
+---
+description: "Use when a design document is requested for a LINQX work item, user story or feature in frac-pro-ops or chat-ai, e.g. 'write a design doc for US 171447', 'design this story', 'technical design for AB#...', or before linqx-dev-loop when no approved design exists yet. Not for ADRs (architecture-designer) or architecture diagrams alone (c4-architecture)."
+alwaysApply: false
+---
+Load the **linqx-design-doc** skill (`skills/linqx-design-doc/SKILL.md` in this plugin) and follow it.
+Do not restate or improvise its content here; the skill is the single source of truth.
