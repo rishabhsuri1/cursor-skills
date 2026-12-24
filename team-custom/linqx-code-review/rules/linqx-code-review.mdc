@@ -7,4 +7,6 @@ alwaysApply: false
 
 If yes: load the **linqx-code-review** skill (`skills/linqx-code-review/SKILL.md` in this plugin) in standalone local mode and follow it. If no: do nothing. The Code Reviewer sub-agent ignores this rule.
 The review is read-only and local: it never edits code, and it never reads from or writes to Azure DevOps.
+
+**Push review gate:** if a `git push` you ran was denied with a `<LINQX-CODE-REVIEW-GATE>` message, follow that message: run the linqx-code-review skill on the current local diff now; only if it is `CLEAN`, write `$(git rev-parse --git-dir)/linqx-code-review-clean` (`head=<full HEAD sha>`, `verdict=CLEAN`) and retry the same push; otherwise show the findings and do not push. After any standalone `CLEAN` review of the committed `HEAD`, write that stamp as the skill describes.
 Do not restate or improvise the skill's content here; the skill is the single source of truth.

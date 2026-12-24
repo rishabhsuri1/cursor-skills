@@ -1,0 +1,6 @@
+# Keep LF so the scripts run under Git for Windows bash, and so the polyglot wrapper parses in both cmd and bash.
+*.sh text eol=lf
+*.cmd text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mdc text eol=lf

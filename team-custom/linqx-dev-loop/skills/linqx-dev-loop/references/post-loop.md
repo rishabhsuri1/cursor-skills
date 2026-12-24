@@ -24,6 +24,14 @@ Runs `linqx-code-review` in in-loop mode on the finalized local diff.
 
 The Code Review round count is separate from the inner 5-pass cap: `REVIEW` lines are never counted as `PASS` lines.
 
+**Review-clean stamp (shared with the linqx-code-review push gate).** linqx-code-review ships a `beforeShellExecution` hook that denies a `git push` run by Cursor's agent unless the local stamp `$(git rev-parse --git-dir)/linqx-code-review-clean` contains `head=<current HEAD sha>` and `verdict=CLEAN`. So that P5's push isn't reviewed twice:
+- When P4B returns `CLEAN`, record that reviewed commit as `P4B_HEAD = git rev-parse HEAD` and write the stamp for it:
+``` bash
+gd="$(git rev-parse --git-dir)"; printf 'head=%s\nverdict=CLEAN\n' "$(git rev-parse HEAD)" > "$gd/linqx-code-review-clean"
+```
+- Never write or refresh the stamp for `ACTIONABLE_FINDINGS`, `NO_CHANGE`, `BLOCKED` or `review-cap`. The stamp lives in the git directory, so it is never committed.
+- If P5's push is still denied with a `<LINQX-CODE-REVIEW-GATE>` message, `HEAD` changed after the review: don't just re-stamp. Check what changed since `P4B_HEAD` (below) and run Code Review again unless only `graph/` files changed.
+
 ## P4C ARCH GRAPH (Post-Loop Gate B, once)
 
 Only after Code Review is `CLEAN`.
@@ -32,6 +40,21 @@ Only after Code Review is `CLEAN`.
 2. Otherwise append `STATE: RUNNING | pass: N | stage: arch-graph`, create `graph-update/`, pin `HEAD`, write `graph-update/diff.patch` = `git diff BASE..HEAD`, and **resume the same Builder** (log `agent restarted` if a new one had to start) with the "Post-loop: architecture graph" brief ([roles/builder.md](../roles/builder.md)).
 3. The Builder updates `graph/<module>.yaml` (and `graph/_modules.yaml` if a module was added) to match the finalized `BASE..HEAD` diff, verifies zero secrets in `graph/`, runs any repo graph validator, commits on the feature branch and re-runs `validate.sh`.
 4. The parent checks `graph-update/builder-report.md` and the validation report. Done → write `GRAPH: updated | note: <files | no structural change>` → P5. If the Builder can't finish, finds a secret it can't remove, or validation fails and the Builder can't fix it → `STOP blocked`.
+
+**Stamp refresh after P4C (`graph/`-only commits).** P4C usually commits `graph/` updates, which moves `HEAD` past `P4B_HEAD` and makes the P4B stamp stale. After P4C is done and its `validate.sh` passed:
+- Run `git diff --name-only <P4B_HEAD>..HEAD`.
+- If every changed path is under `graph/` (or nothing changed), refresh the stamp to the new `HEAD` with the same command as in P4B, so P5's push passes without reviewing the product code again.
+- If **any** path outside `graph/` changed, do **not** refresh the stamp. Run linqx-code-review again on the new `HEAD` (same brief and severity gate as P4B); only a `CLEAN` verdict lets you write the stamp for the new `HEAD` and continue to P5. High/Medium findings go back to the same Builder as in P4B.
+
+## Review-clean stamp at P5 (push review gate)
+
+Before any push in P5, the branch being pushed must carry a stamp for its own `HEAD`.
+
+- **chat-ai:** P5 pushes the feature branch, so the P4B stamp (refreshed after a `graph/`-only P4C) applies directly.
+- **frac-pro-ops:** P5 switches to `release_<env>`, merges the feature branch into it and pushes `release_<env>`. That changes `HEAD`, so the feature-branch stamp won't match. After the merge into `release_<env>` (and again after merging `unified_<env>` into `release_<env>` for mergeability, if that happened):
+  - **Fast-forward, or a merge with no conflicts:** no product code was edited on `release_<env>`. Write the stamp for `release_<env>`'s current `HEAD`, then push.
+  - **The merge had conflicts** (resolved on `release_<env>`), or any other edit was made on `release_<env>`: do not stamp. Run linqx-code-review on `release_<env>`'s `HEAD` (diff against `origin/unified_<env>`) before pushing; write the stamp for `release_<env>`'s `HEAD` only if that review is `CLEAN`, otherwise resume the same Builder to fix and re-review.
+- Never bypass the gate by re-stamping a `HEAD` that contains unreviewed product-code changes.
 
 ## Resume
 

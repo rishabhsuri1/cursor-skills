@@ -209,7 +209,7 @@
     {
       "name": "linqx-code-review",
       "source": "team-custom/linqx-code-review",
-      "description": "LINQX team skill + rule (v1.0.0): strictly local, read-only Code Reviewer that reviews the local diff (changed + lines only) with Code Review Bot's review brain; High and Medium findings block, Low is advisory; blocked or empty is never clean; prior-round findings verified at HEAD. Used by linqx-dev-loop as its post-loop Code Review gate, or standalone by a developer before opening a PR; no ADO access, comments, approvals or code changes",
+      "description": "LINQX team skill + rule + beforeShellExecution push review gate (v1.1.0): strictly local, read-only Code Reviewer that reviews the local diff (changed + lines only) with Code Review Bot's review brain; High and Medium findings block, Low is advisory; blocked or empty is never clean; prior-round findings verified at HEAD. Used by linqx-dev-loop as its post-loop Code Review gate, or standalone by a developer before opening a PR; no ADO access, comments, approvals or code changes; a git push by Cursor's agent is denied until linqx-code-review is CLEAN for the current HEAD",
       "license": "UNLICENSED"
     }
   ]

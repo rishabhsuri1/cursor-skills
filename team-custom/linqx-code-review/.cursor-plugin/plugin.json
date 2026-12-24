@@ -1,7 +1,7 @@
 {
   "name": "linqx-code-review",
-  "description": "LINQX team skill + rule (v1.0.0): strictly local, read-only Code Reviewer that reviews the local diff (changed + lines only) with Code Review Bot's review brain: excluded files, low-risk docs/tests, risky paths, 5 categories, High/Medium/Low severity (High and Medium block, Low is advisory), the 17 common issues, prior-round finding verification at HEAD, and blocked/empty never clean. Used by linqx-dev-loop as its post-loop Code Review gate, or standalone by a developer on a local branch or uncommitted diff before opening a PR. No ADO access, no comments, no approvals, no code changes",
-  "version": "1.0.0",
+  "description": "LINQX team skill + rule (v1.1.0): strictly local, read-only Code Reviewer that reviews the local diff (changed + lines only) with Code Review Bot's review brain: excluded files, low-risk docs/tests, risky paths, 5 categories, High/Medium/Low severity (High and Medium block, Low is advisory), the 17 common issues, prior-round finding verification at HEAD, and blocked/empty never clean. Used by linqx-dev-loop as its post-loop Code Review gate, or standalone by a developer on a local branch or uncommitted diff before opening a PR. No ADO access, no comments, no approvals, no code changes. v1.1.0 adds a beforeShellExecution push review gate: a git push run by Cursor's agent is denied unless the local stamp <git-dir>/linqx-code-review-clean records verdict=CLEAN for the current HEAD, and the deny message tells the agent to run linqx-code-review first",
+  "version": "1.1.0",
   "author": {
     "name": "Rishabh Suri"
   },
@@ -12,6 +12,9 @@
     "diff-review",
     "pre-pr",
     "linqx",
-    "code-reviewer"
-  ]
+    "code-reviewer",
+    "hooks",
+    "push-gate"
+  ],
+  "hooks": "./hooks/hooks.json"
 }

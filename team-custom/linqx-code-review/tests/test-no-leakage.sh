@@ -9,5 +9,5 @@ for pat in user-ado repo_pull_request repo_pull_request_thread repo_pull_request
   'graph/' approved.md 'acceptance criteri' 'design compliance' 'publishComments' 'threads.md'; do
   assert_tree_lacks "no '$pat' anywhere in linqx-code-review" "$pat"
 done
-[ ! -d "$PLUGIN_ROOT/hooks" ] && ok "no hooks directory" || fail "no hooks directory"
+if [ -d "$PLUGIN_ROOT/hooks" ] && ! grep -q 'sessionStart\|beforeSubmitPrompt\|afterFileEdit' "$PLUGIN_ROOT/hooks/hooks.json" && grep -q 'beforeShellExecution' "$PLUGIN_ROOT/hooks/hooks.json"; then ok "hooks/ only registers the beforeShellExecution push review gate"; else fail "hooks/ only registers the beforeShellExecution push review gate"; fi
 finish

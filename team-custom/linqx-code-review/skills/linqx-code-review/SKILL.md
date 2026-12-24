@@ -4,7 +4,7 @@ description: "Use when a developer asks for a local code review of their own bra
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # LINQX code review (local Code Reviewer)
@@ -54,6 +54,31 @@ linqx-dev-loop owns orchestration, the round count (max 3) and the fixes. For ea
 
 The review is read-only: it never edits, stages, commits, pushes, or touches Azure DevOps.
 
+## Review-clean stamp (push review gate)
+This plugin ships a `beforeShellExecution` hook ([hooks/hooks.json](../../hooks/hooks.json) → [hooks/run-hook.cmd](../../hooks/run-hook.cmd) → [hooks/before-push-review-gate.sh](../../hooks/before-push-review-gate.sh)) that gates every `git push` Cursor's agent runs. It lets the push through only when a local stamp says linqx-code-review returned `CLEAN` for the exact current `HEAD`.
+
+- **Stamp file:** `$(git rev-parse --git-dir)/linqx-code-review-clean` (`--git-dir` is worktree-safe). Plain `key=value` lines:
+  ```
+  head=<full sha from git rev-parse HEAD>
+  verdict=CLEAN
+  ```
+- **Write it only after a `CLEAN` verdict** (0 open High/Medium findings), for the exact `HEAD` that was reviewed, and only when the working tree has no uncommitted, staged or untracked changes (otherwise `HEAD` is not what was reviewed). Write it in both modes: standalone after step 6, and in-loop when linqx-dev-loop's P4B Code Review returns `CLEAN` (linqx-dev-loop writes it; see its `references/post-loop.md`).
+  ``` bash
+  gd="$(git rev-parse --git-dir)"; printf 'head=%s\nverdict=CLEAN\n' "$(git rev-parse HEAD)" > "$gd/linqx-code-review-clean"
+  ```
+- **Never write it** on `ACTIONABLE_FINDINGS`, `NO_CHANGE` or `BLOCKED`. It lives inside the git directory, so it is never committed or pushed.
+- **Any new commit makes it stale** (the stamp's `head` no longer equals `HEAD`), so the next push is gated again.
+
+### Push review gate behavior
+When the agent runs a command, the hook checks whether it really invokes `git push` (including `git -C <dir> push`, `cd <dir> && git push`, `FOO=1 git push`, and chained `... && git push` / `... ; git push`).
+- **Allow immediately:** any other command (including `echo "git push"` or a commit message containing `git push`), `git push --dry-run` / `-n`, `git push --delete` / `-d`, and pushes outside a git repository.
+- **Allow:** the stamp exists, `verdict=CLEAN`, and `head` equals the target repo's `HEAD`.
+- **Deny:** the stamp is missing, malformed, not `CLEAN`, or for another commit. The hook returns `permission: "deny"` with a `<LINQX-CODE-REVIEW-GATE>` `agent_message`. The agent must then, in the same turn:
+  1. run this skill on the current local diff (`BASE..HEAD`);
+  2. if `CLEAN`, write the stamp for that `HEAD` and retry the exact same `git push`;
+  3. if High or Medium findings come back, not push and not write the stamp, and show the findings to the developer (or let linqx-dev-loop's same Builder auto-fix them when inside the loop).
+- The hook itself never runs the review, never calls the Cursor CLI, never writes files and never installs a `.git/hooks/pre-push` hook. It covers only commands Cursor's agent runs, not manual terminal pushes or IDE git buttons.
+
 ## Referenced skills (by name; their content isn't copied here)
 - **linqx-dev-loop**: runs this review as its post-loop Code Review gate; its Judge covers functionality, the request criteria and the approved design.
 - **linqx-dev-self-check**: the developer's own pre-check-in self-check.
@@ -64,3 +89,4 @@ The review is read-only: it never edits, stages, commits, pushes, or touches Azu
 - Letting a Low finding block, or letting a High or Medium finding through.
 - Giving the Code Reviewer `builder-report.md`, or trusting a "fixed" claim without checking the code at `HEAD`.
 - Editing code, or accessing Azure DevOps, during the review.
+- Writing the review-clean stamp when the verdict isn't `CLEAN`, for a different `HEAD`, or while uncommitted changes exist.
