@@ -36,7 +36,9 @@ plus the field the state needs:
 | `RUNNING` | none |
 | `PAUSED` | `waiting_on: <builder|diagnoser|criteria|branch|branching>` (`branching`: a question linqx-branching-strategy asks; older files may carry `promotion-confirm` or `pr-confirm`) and `question: <one short line>` (the full questions are in the file named in 2.4) |
 | `PASSED` | `pr: <url|pending manual creation|declined by developer>` |
-| `STOPPED` | `reason: <cap|blocked|ended-by-human>` |
+| `STOPPED` | `reason: <cap|blocked|ended-by-human|review-cap>` (`review-cap`: High/Medium Code Review findings still open after round 3 of the post-loop Code Review) |
+
+Post-loop `RUNNING` lines may add the optional fields `stage: <code-review|arch-graph>` and, for code review, `round: <1|2|3>`, e.g. `STATE: RUNNING | pass: 2 | stage: code-review | round: 2`. They are informational for resume; a plain `STATE: RUNNING | pass: N` stays valid.
 
 Append a new `STATE:` line whenever the state changes: `RUNNING` when a pass starts, `PAUSED` when the loop waits for the developer, `RUNNING` again when the answer is saved, and `PASSED` or `STOPPED` at the end. Nothing else marks progress: there are no per-state marker lines.
 
@@ -49,6 +51,20 @@ PASS <N>: <BASE short sha>..<HEAD short sha> | validation: <PASS|FAIL|SKIPPED> |
 - `validation` is the last line of the script's `validation-report.md` (`SKIPPED` only when the script never ran); it counts only if the report's `HEAD:` equals the HEAD used for `diff.patch`. `judge` is the Judge's `VERDICT`. The commit range is `BASE..HEAD` of that pass.
 - **Pass count = number of `PASS` lines.** That is how the parent enforces the cap. A pause never uses a pass up.
 - **Why the cap is 5 total passes.** It bounds cost and rules out endless loops while giving complex multi-stack changes enough room to converge: passes 2–5 each address the Diagnoser's fix plan, and a fifth failure usually means the request, the acceptance criteria or the design needs a human, not a sixth attempt. This echoes Superpowers' systematic-debugging ("3+ fixes failed: question the architecture"). It **deliberately differs** from Superpowers' subagent-driven-development, which repeats review and fix "until approved" with no number; here the developer, not the loop, decides what happens after a `cap` stop.
+
+`
+### 2.3a Post-loop lines (append-only, optional)
+
+Written only after the inner Dev Loop passed (a `PASS` line with `validation: PASS | judge: YES`):
+
+```
+REVIEW <R>: <HEAD short sha> | verdict: <CLEAN|ACTIONABLE_FINDINGS|NO_CHANGE|BLOCKED> | high: <a> | medium: <b> | low: <c> | note: <one line>
+GRAPH: <updated|skipped> | note: <one line>
+```
+
+- One `REVIEW R` line per finished Code Review round (R = 1..3) of P4B. `verdict` is the Code Reviewer's verdict; `high`, `medium` and `low` count open findings, including prior-round High/Medium findings still not fixed at `HEAD`. `CLEAN` means 0 High and 0 Medium; Low is advisory and never blocks. `NO_CHANGE` and `BLOCKED` are never `CLEAN`.
+- One `GRAPH` line when P4C finishes: `updated` (the same Builder updated `graph/`, or found no structural change) or `skipped` (`graph/` not present).
+- `REVIEW` and `GRAPH` lines are **not** `PASS` lines: they never count toward the 5-pass cap. The round count for the 3-round Code Review cap is the number of `REVIEW` lines.
 
 ### 2.4 Where the questions and answers live (never in the progress file)
 
@@ -78,7 +94,9 @@ Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser
 ├── pass-2/ …
 ├── pass-3/ …
 ├── pass-4/ …
-└── pass-5/ …
+├── pass-5/ …
+├── review-1/ … review-3/   P4B: code-reviewer-brief.md, diff.patch, code-review-report.md; builder-report.md + validation-report.md after a fix (never shown to the Code Reviewer)
+└── graph-update/          P4C: builder-brief.md, diff.patch, builder-report.md, validation-report.md
 ```
 
 ## 4. Resume
@@ -89,7 +107,7 @@ Run this after context loss, a new session, or when the developer says "resume t
 3. Read the **last `STATE:` line**:
    - `PASSED` or `STOPPED`: the loop is over. Report it. Don't restart it (`cap` is final).
    - `PAUSED`: still waiting. Re-post the saved questions from the file for `waiting_on`. If the answer is already saved in the answer file (the crash came between saving it and appending the next line), use it instead of asking again.
-   - `RUNNING`: N = number of `PASS` lines + 1 (setup if `pass: 0`). Restart at the first state of pass N whose output is missing, in this order: `builder-report.md` (P1; the Builder is re-briefed and keeps its commits), `validation-report.md` (P2), `diff.patch` (P3), `judge-report.md` (P4), then the outcome (P5 PR, P6 Diagnoser, or the cap stop). In setup, redo the first setup step whose header field is still `pending`. The PR step first looks for an existing PR from the source branch before creating one.
+   - `RUNNING`: N = number of `PASS` lines + 1 (setup if `pass: 0`). Restart at the first state of pass N whose output is missing, in this order: `builder-report.md` (P1; the Builder is re-briefed and keeps its commits), `validation-report.md` (P2), `diff.patch` (P3), `judge-report.md` (P4), then the outcome (P5 PR, P6 Diagnoser, or the cap stop). If pass N's `PASS` line is already written with `validation: PASS | judge: YES`, the loop is in the post-loop gates: use `stage`/`round` and the `REVIEW`/`GRAPH` lines. No `REVIEW` line for the current round → P4B for that round; last `REVIEW` is `CLEAN` and no `GRAPH` line → P4C; `GRAPH` line written → P5; last `REVIEW` is `ACTIONABLE_FINDINGS` on round 1 or 2 → resume the same Builder for the fix, then the next round. In setup, redo the first setup step whose header field is still `pending`. The PR step first looks for an existing PR from the source branch before creating one.
    - After a pause is answered, resume where the wait came from: `builder` → P1 of the same pass, `diagnoser` → P6, `criteria` → S1, `branch` → S2, `branching` → the step that asked (S2 or P5).
 4. Re-read SKILL.md's state machine and the role file for the next dispatch, then continue.
 
@@ -97,7 +115,7 @@ Run this after context loss, a new session, or when the developer says "resume t
 
 The parent checks these on every `P0 START` and on every resume. On a failure it **stops and asks the developer** and never repairs the file on its own:
 1. **The header exists:** `progress.md` is there with `WORK_ITEM`, `REPO`, `BRANCH`, `BASE_BRANCH`, `BASE` and `STARTED`, each once. (A `LOOP_DIR` or `pass-N/` folder with no `progress.md` counts as a failure: never rebuild it from the folders.)
-2. **The last `STATE:` line is a valid state:** one of the four, with its extra field from 2.2 (`waiting_on` one of the five roles, `reason` one of the three).
+2. **The last `STATE:` line is a valid state:** one of the four, with its extra field from 2.2 (`waiting_on` one of the five roles, `reason` one of the four, including `review-cap`). Optional post-loop `stage`/`round` fields on a `RUNNING` line are allowed.
 
 `scripts/check-progress.sh <progress.md>` runs exactly these two checks (run it as `bash <path>`); `pr-preflight.sh` calls it too. Nothing else is validated. A token or PAT must never be written to it (SKILL.md, Parent rules).
 
@@ -128,3 +146,29 @@ STATE: PASSED | pass: 2 | pr: https://dev.azure.com/…/pullrequest/21234
 While the loop waited for the developer, the last line was the `PAUSED` one. Reading only the header and the last `STATE:` line is enough to resume.
 
 A stop at the cap ends with five `PASS` lines and `STATE: STOPPED | pass: 5 | reason: cap`; the exhaustion report (SKILL.md) carries the details. A chat-ai header differs only in its values (`REPO: chat-ai`, `BRANCH: story/us-165423-genie-sql-fallback`, `BASE_BRANCH: xena-qa`, the branch that was checked out at S2; the PR goes back into it).
+
+## 7. Files in LOOP_DIR: who writes and reads them
+
+Moved from SKILL.md ("Files") to keep SKILL.md within its size limit.
+
+Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working repo, never committed. Progress file spec: [references/progress-file.md](references/progress-file.md).
+
+| File | Written by | Read by |
+|---|---|---|
+| `request.md` | Parent (setup) | Builder, Judge, Diagnoser |
+| `progress.md` | Parent only | Parent |
+| `pass-N/builder-brief.md` | Parent | Builder |
+| `pass-N/builder-report.md` | Builder | Parent, Diagnoser (**never the Judge**) |
+| `pass-N/validation-report.md`, `logs/` | `validate.sh` (never hand-written) | Parent, Judge, Diagnoser |
+| `pass-N/diff.patch` | Parent: `git diff BASE..HEAD` | Judge, Diagnoser |
+| `pass-N/judge-brief.md`, `judge-report.md` | Parent, Judge | Judge; Parent, Diagnoser |
+| `pass-N/diagnoser-brief.md`, `fix-plan.md` | Parent, Diagnoser | Diagnoser; Parent, next Builder |
+| `pass-N/human-input.md` | Parent (developer's answers, verbatim) | Builder or Diagnoser on resume |
+| `review-R/code-reviewer-brief.md`, `review-R/diff.patch` | Parent (P4B, round R = 1..3) | Code Reviewer |
+| `review-R/code-review-report.md` | Code Reviewer | Parent; next round's Code Reviewer (prior-round verification) |
+| `review-R/builder-report.md`, `review-R/validation-report.md` | Builder (fix rounds), `validate.sh` | Parent (**never the Code Reviewer**) |
+| `graph-update/builder-brief.md`, `graph-update/builder-report.md`, `graph-update/validation-report.md` | Parent (P4C), Builder, `validate.sh` | Builder; Parent |
+| `pr-draft.md` | Parent (P5: title, description, source, target) | Parent, developer |
+| `branch-proposal.md`, `setup-input.md`, `release-proposal.md` | Parent (S2 card options; setup answers; a branching question asked in P5) | Parent on resume |
+
+Briefs hold paths and a few facts, never chat or the Builder's reasoning.

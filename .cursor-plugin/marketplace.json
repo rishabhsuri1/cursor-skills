@@ -189,12 +189,6 @@
       "license": "UNLICENSED"
     },
     {
-      "name": "linqx-pr-review",
-      "source": "team-custom/linqx-pr-review",
-      "description": "LINQX team skill + rule + sessionStart hook: independent read-only PR Reviewer, isolated Resolver, bounded review/fix iterations, Azure DevOps policy/build/SHA gates and audit history; comments, pushes and approval are opt-in, disabled by default",
-      "license": "UNLICENSED"
-    },
-    {
       "name": "linqx-prompt-writing",
       "source": "team-custom/linqx-prompt-writing",
       "description": "LINQX team skill + rule: how to write effective Cursor agent prompts for frac-pro-ops and chat-ai work (context, done condition, constraints, output format) with a pre-coding checklist",
@@ -210,6 +204,12 @@
       "name": "linqx-design-doc",
       "source": "team-custom/linqx-design-doc",
       "description": "LINQX team skill + rule: design document for a frac-pro-ops or chat-ai ADO story, from read-only ADO intake, a read-only architecture graph lookup and pinned-branch, line-cited code evidence, in the LINQX template (AC-mapped goals, detailed design per AC, component change list, testing/rollout, AI-assisted effort proposal, open questions); versioned drafts under .linqx/design/ with a human sign-off gate that writes docs/designs/<work-item>/approved.md for linqx-dev-loop",
+      "license": "UNLICENSED"
+    },
+    {
+      "name": "linqx-code-review",
+      "source": "team-custom/linqx-code-review",
+      "description": "LINQX team skill + rule (v1.0.0): strictly local, read-only Code Reviewer that reviews the local diff (changed + lines only) with Code Review Bot's review brain; High and Medium findings block, Low is advisory; blocked or empty is never clean; prior-round findings verified at HEAD. Used by linqx-dev-loop as its post-loop Code Review gate, or standalone by a developer before opening a PR; no ADO access, comments, approvals or code changes",
       "license": "UNLICENSED"
     }
   ]

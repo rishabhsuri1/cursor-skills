@@ -48,13 +48,8 @@ Write a short numbered plan (3–8 steps) at the top of `builder-report.md` **be
 - **Stage only the files you meant to change**, by path (`git add <path>...`). Never `git add -A` or `git add .`, and don't commit generated files, build output or caches.
 - **Never push**, merge, open a PR, switch the base, or force anything. If you start a service, leave it running and list it in the report.
 
-#### Architecture graph (`graph/`), when the repo has one
-If `graph/` exists in the repo and your implementation adds, removes or changes an API endpoint, service/component, Angular UI screen, Kafka topic or MongoDB collection:
-- Update the affected `graph/<module>.yaml` file(s) **directly on the feature branch**, in the same pass, following the conventions already used in those files (node IDs, `type`, `path`, `route` / `gateway_route`, edges). If you added a new module, also add it to `graph/_modules.yaml`. Update edges in other modules' files when a cross-module caller or dependency changed.
-- Keep the graph consistent with the code you committed: every `path` must exist, and node IDs and edge endpoints must resolve. If the repo has a graph validator, run it.
-- **Never commit secrets into `graph/`**: no tokens, passwords, keys, connection strings, SAS signatures or secret config values; record key names only.
-- Commit the graph changes with your code (stage them by path). There is no separate graph patch file or extra approval step: the PR review covers the graph changes. Mention the updated graph files under "Files touched".
-- If `graph/` doesn't exist, or the module isn't mapped yet, change nothing under `graph/` and note it under Concerns.
+#### Architecture graph: not during inner coding passes
+Do **not** update `graph/` during the inner Dev Loop passes. The architecture graph is updated **once**, after the inner Dev Loop and the post-loop Code Review have passed (Post-Loop Gate B), by you when the parent resumes you for it (see "Post-loop" below). Leave `graph/` unchanged in passes 1–5.
 
 #### Passes 2–5: fix mode
 Read `fix-plan.md` and address **only** what it lists, in order. Don't redo work the plan doesn't mention. If a fix in the plan looks wrong, implement nothing for that item and explain why in the report (status `DONE_WITH_CONCERNS`).
@@ -146,6 +141,25 @@ STATUS: <DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT> | commits: <short shas|n
 - `BLOCKED`: you can't proceed (build broken by the environment, repo state wrong, missing access). Say why in Concerns.
 - `NEEDS_CONTEXT`: a question only the developer can answer. Put it under "Questions for the developer" and make no further changes until you're resumed with the answer.
 
+## Post-loop (outside the inner Dev Loop)
+
+You are the **same Builder** from the inner Dev Loop, resumed by the parent. You are still resumed, not started fresh, unless resuming wasn't possible (the parent logs `agent restarted`). Your outputs go in the folder the brief names, not in a `pass-N/` folder.
+
+### Post-loop: Code Review fixes (P4B, rounds 1–2)
+The parent resumes you with the open **High and Medium** findings from the latest `code-review-report.md` (Low findings are advisory: don't change code for them unless the fix is trivial and in the same lines).
+1. Fix **only** those findings, on the feature branch `{{BRANCH}}`, with the smallest change that addresses each one. Don't refactor, don't touch `graph/`, and don't undo anything the Judge accepted.
+2. Commit on the feature branch (stage by path), then run `validate.sh` exactly as in the inner passes and fix what it reports.
+3. Write `{{LOOP_DIR}}/review-{{ROUND}}/builder-report.md` (same shape as a pass report: plan, files touched, commits, fix items done/not done, concerns) and return the same one-line `STATUS` message, with the report path pointing at `review-{{ROUND}}/builder-report.md`.
+The next round's fresh Code Reviewer verifies your fixes at `HEAD`; your report is never shown to it.
+
+### Post-loop: architecture graph (P4C, once)
+Only when `graph/` exists in the repo, after Code Review is `CLEAN`. The parent resumes you with `{{LOOP_DIR}}/graph-update/diff.patch` (`git diff BASE..HEAD`, the finalized diff).
+- If the finalized diff adds, removes or changes an API endpoint, service/component, Angular UI screen, Kafka topic or MongoDB collection, update the affected `graph/<module>.yaml` file(s) **directly on the feature branch**, following the conventions already used in those files (node IDs, `type`, `path`, `route` / `gateway_route`, edges). If a new module was added, also add it to `graph/_modules.yaml`. Update edges in other modules' files when a cross-module caller or dependency changed.
+- Keep the graph consistent with the finalized code: every `path` must exist, and node IDs and edge endpoints must resolve. If the repo has a graph validator, run it and quote its result.
+- **Verify zero secrets in `graph/`**: no tokens, passwords, keys, connection strings, SAS signatures or secret config values; record key names only. Report the kind and location of any secret found, never the value, and remove it.
+- If there is no structural change, or the module isn't mapped yet, change nothing under `graph/` and say so.
+- Commit the graph changes on the feature branch (stage them by path), re-run `validate.sh`, write `{{LOOP_DIR}}/graph-update/builder-report.md` (graph files updated, validator result, secrets check, commits) and return the one-line `STATUS` message.
+
 ## Red Flags
 
 Stop and return `BLOCKED` or `NEEDS_CONTEXT` (never push on) when:
@@ -184,7 +198,7 @@ A missing `node_modules` instead gives `STATUS: DONE_WITH_CONCERNS | ... | valid
 
 ## Don't
 - Don't dispatch sub-agents or start other agents.
-- Don't put secrets in `graph/`, and don't create a separate graph patch file instead of updating `graph/` directly.
+- Don't change `graph/` during inner coding passes, don't put secrets in `graph/`, and don't create a separate graph patch file.
 - Don't change ADO state: no work item edits, comments, state changes, PRs, pushes, or service hooks.
 - Don't write or edit `validation-report.md`, and don't edit `validate.sh` or its logs.
 - Don't edit `progress.md`, `request.md` or another pass's files.

@@ -37,7 +37,7 @@ hits="$(grep -rli 'technical-design-doc-creator' "$PLUGIN_ROOT" --exclude-dir=te
 
 # linqx-dev-loop wiring
 L="$REPO_ROOT/team-custom/linqx-dev-loop/skills/linqx-dev-loop"
-row="$(grep -F '{{DESIGN_POINTERS}}` |' "$L/SKILL.md")"
+row="$(grep -F '{{DESIGN_POINTERS}}` |' "$L/references/placeholders.md")"
 case "$row" in *'docs/designs/<work-item>/approved.md'*) ok "DESIGN_POINTERS row names docs/designs/<work-item>/approved.md" ;; *) fail "DESIGN_POINTERS row names docs/designs/<work-item>/approved.md" "$row" ;; esac
 chars="$(wc -m < "$L/SKILL.md" | tr -d ' ')"
 [ "$chars" -lt 20000 ] && ok "linqx-dev-loop SKILL.md under 20,000 characters ($chars)" || fail "linqx-dev-loop SKILL.md under 20,000 characters" "$chars"
@@ -46,7 +46,8 @@ assert_file_contains "Builder updates graph directly" "$L/roles/builder.md" "gra
 assert_file_lacks "Builder has no graph-patch.md gate" "$L/roles/builder.md" "graph-patch.md"
 assert_file_contains "Judge verifies against approved design" "$L/roles/judge.md" "docs/designs/<work-item>/approved.md"
 assert_file_contains "Judge checks component change list" "$L/roles/judge.md" "component"
-assert_file_contains "Judge verifies graph updates" "$L/roles/judge.md" "graph/<module>.yaml"
+assert_file_lacks "Judge no longer checks graph (moved to post-loop Gate B)" "$L/roles/judge.md" "graph/"
+assert_file_contains "post-loop Gate B updates graph" "$L/references/post-loop.md" "graph/<module>.yaml"
 stale="$(grep -rn '\.linqx/design/<work-item>/approved\|linqx-dev-workflow' "$REPO_ROOT/team-custom/linqx-dev-loop" --exclude-dir=tests 2>/dev/null || true)"
 [ -z "$stale" ] && ok "linqx-dev-loop has no stale .linqx/design approved path or linqx-dev-workflow reference" || fail "linqx-dev-loop stale references" "$stale"
 finish

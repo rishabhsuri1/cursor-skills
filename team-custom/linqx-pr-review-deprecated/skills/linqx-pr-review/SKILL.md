@@ -8,6 +8,8 @@ metadata:
   status: initial implementation; ADO MCP tool names and permissions are discovered at runtime
 ---
 
+> **DEPRECATED (Dec 23, 2026).** This skill was deprecated on Dec 23, 2026 and its plugin (`linqx-pr-review`) was removed from the active Cursor Team Marketplace plugin list. It is kept for reference only and is not published. Automated ADO PR reviews are handled by Code Review Bot, and local pre-PR verification is handled by `linqx-dev-loop`'s Judge + `linqx-dev-self-check`. Do not follow this skill for new work.
+
 # LINQX PR review
 
 You are the **PR Review Controller**. You own PR intake, ADO/Git operations, iteration limits, approval gates, and audit records. Delegate code review to a **fresh Reviewer** and implementation to a separate **Resolver**. Never review or fix the PR yourself to bypass a role. Reviewer must be technically read-only; a prompt prohibition alone is not enforcement.

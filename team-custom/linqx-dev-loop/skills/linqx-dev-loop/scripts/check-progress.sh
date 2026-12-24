@@ -11,7 +11,9 @@
 #         STATE: PAUSED  | pass: N | waiting_on: builder|diagnoser|criteria|branch|branching | question: ...
 #         (promotion-confirm and pr-confirm are accepted too, for loops paused by older versions)
 #         STATE: PASSED  | pass: N | pr: <url|pending manual creation|declined by developer>
-#         STATE: STOPPED | pass: N | reason: cap|blocked|ended-by-human
+#         STATE: STOPPED | pass: N | reason: cap|blocked|ended-by-human|review-cap
+#         A RUNNING line may carry optional post-loop fields: stage: code-review|arch-graph and round: 1|2|3.
+#         REVIEW and GRAPH lines (post-loop) are ignored here and never counted as PASS lines.
 #
 # Exit codes: 0 valid (prints "progress OK: state=<S> pass=<N> passes=<finished pass lines>"),
 #             1 invalid (prints why), 2 bad usage.
@@ -66,7 +68,7 @@ case "$state" in
   PASSED)
     [ -n "$(field pr)" ] || bad "PASSED needs pr: <url|pending manual creation|declined by developer>: $last" ;;
   STOPPED)
-    case "$(field reason)" in cap|blocked|ended-by-human) ;; *) bad "STOPPED needs reason: cap|blocked|ended-by-human: $last" ;; esac ;;
+    case "$(field reason)" in cap|blocked|ended-by-human|review-cap) ;; *) bad "STOPPED needs reason: cap|blocked|ended-by-human|review-cap: $last" ;; esac ;;
   *) bad "last STATE line is not RUNNING, PAUSED, PASSED or STOPPED: $last" ;;
 esac
 echo "progress OK: state=$state pass=$pass passes=$passes"

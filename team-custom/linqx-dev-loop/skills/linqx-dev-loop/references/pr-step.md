@@ -1,4 +1,4 @@
-# Promotion and PR step (P5): parent only, after validation PASS and Judge YES
+# Promotion and PR step (P5): parent only, after validation PASS and Judge YES, the post-loop Code Review is CLEAN, and the architecture graph step is done
 
 The feature branch is already committed and validated. Never let the Builder, Judge or Diagnoser push, merge, or open a PR. **Promotion, conflict resolution and PR rules come from linqx-branching-strategy** (sections 2–6, section 7 and its chat-ai note); this file only adds the loop's own execution and tracking. linqx-branching-strategy 1.4.0 asks for no confirmation before the release merge, the release push or the PR, so the loop adds none either.
 

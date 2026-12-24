@@ -1,6 +1,6 @@
 {
   "name": "linqx-pr-review",
-  "description": "LINQX PR review workflow with an independent read-only Reviewer, a separate Resolver, bounded fix/review iterations, ADO gates and an audit trail",
+  "description": "[DEPRECATED] LINQX PR review workflow with an independent read-only Reviewer, a separate Resolver, bounded fix/review iterations, ADO gates and an audit trail",
   "version": "0.1.0",
   "author": {
     "name": "Rishabh Suri"

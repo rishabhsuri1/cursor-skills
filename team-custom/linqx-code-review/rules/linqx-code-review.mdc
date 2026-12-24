@@ -1,0 +1,10 @@
+---
+description: "Use when a developer asks for a local code review of their own branch or uncommitted changes before opening a PR, e.g. 'review my local diff', 'code review my branch before I raise the PR', 'check my staged changes', or 're-review my local fixes'. Not for building, implementing or fixing code (linqx-dev-loop, which runs this review itself as its post-loop Code Review gate), design documents (linqx-design-doc), or reviewing pull requests."
+alwaysApply: false
+---
+**Is this a standalone local code review request?** Yes only if the developer asks to review their local branch, working tree or staged changes before opening a PR.
+- Not this: building, implementing or fixing a work item (linqx-dev-loop); writing or revising a design document (linqx-design-doc); questions about code.
+
+If yes: load the **linqx-code-review** skill (`skills/linqx-code-review/SKILL.md` in this plugin) in standalone local mode and follow it. If no: do nothing. The Code Reviewer sub-agent ignores this rule.
+The review is read-only and local: it never edits code, and it never reads from or writes to Azure DevOps.
+Do not restate or improvise the skill's content here; the skill is the single source of truth.

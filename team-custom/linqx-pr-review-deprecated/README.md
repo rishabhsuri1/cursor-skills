@@ -1,3 +1,6 @@
+> [!WARNING]
+> **DEPRECATED (Dec 23, 2026).** This plugin was deprecated on Dec 23, 2026 and removed from the active Cursor Team Marketplace plugin list. It is kept here for reference only and is not published. Automated ADO PR reviews are handled by Code Review Bot, and local pre-PR verification is handled by `linqx-dev-loop`'s Judge + `linqx-dev-self-check`. Do not install or use this plugin.
+
 # linqx-pr-review
 
 Independent multi-agent review and optional fix workflow for Azure DevOps pull requests. The parent **PR Review Controller** owns all orchestration and ADO/Git writes; a fresh **Reviewer** independently checks each PR iteration; a separate **Resolver** changes code in an isolated worktree. The plugin is a Cursor skill/rule/sessionStart hook, not a background service or continuous PR watcher: a Cursor agent session must run it, and an Azure DevOps MCP connection must expose the required operations.

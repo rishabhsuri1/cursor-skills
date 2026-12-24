@@ -25,10 +25,16 @@ assert_not_contains "judge's numbered inputs don't include builder-report" "$inp
 assert_eq "judge has exactly four inputs (request, diff, validation report, approved design)" 4 "$(printf '%s\n' "$inputs" | grep -c .)"
 assert_contains "judge's fourth input is the approved design via DESIGN_POINTERS" "$inputs" '{{DESIGN_POINTERS}}'
 assert_file_contains "judge checks design compliance against docs/designs/<work-item>/approved.md" "$SK/roles/judge.md" 'docs/designs/<work-item>/approved.md'
-assert_file_contains "judge verifies graph updates" "$SK/roles/judge.md" 'graph/<module>.yaml'
+assert_file_lacks "judge no longer checks the architecture graph (moved to Post-Loop Gate B)" "$SK/roles/judge.md" 'graph/'
+assert_file_lacks "judge report has no Architecture graph section" "$SK/roles/judge.md" '## Architecture graph'
+assert_file_contains "judge checks functionality, ACs and approved design only" "$SK/roles/judge.md" 'Not yours: code review and the architecture graph'
 assert_file_contains "builder implements against docs/designs/<work-item>/approved.md" "$SK/roles/builder.md" 'docs/designs/<work-item>/approved.md'
-assert_file_contains "builder updates graph directly" "$SK/roles/builder.md" 'graph/<module>.yaml'
+assert_file_contains "builder updates graph directly (post-loop)" "$SK/roles/builder.md" 'graph/<module>.yaml'
+assert_file_contains "builder does not update graph during inner coding passes" "$SK/roles/builder.md" 'Do **not** update `graph/` during the inner Dev Loop passes'
+assert_file_contains "builder post-loop: fixes Code Review findings" "$SK/roles/builder.md" 'Post-loop: Code Review fixes'
+assert_file_contains "builder post-loop: architecture graph once" "$SK/roles/builder.md" 'Post-loop: architecture graph (P4C, once)'
+assert_file_contains "builder post-loop: same Builder resumed" "$SK/roles/builder.md" 'same Builder** from the inner Dev Loop, resumed'
 assert_file_lacks "builder has no graph-patch.md gate" "$SK/roles/builder.md" 'graph-patch.md'
-assert_file_contains "DESIGN_POINTERS row names docs/designs/<work-item>/approved.md" "$SK/SKILL.md" '| `{{DESIGN_POINTERS}}` | `docs/designs/<work-item>/approved.md` if present' 
+assert_file_contains "DESIGN_POINTERS row names docs/designs/<work-item>/approved.md" "$SK/references/placeholders.md" '| `{{DESIGN_POINTERS}}` | `docs/designs/<work-item>/approved.md` if present' 
 if [ -d "$SK/templates" ]; then fail "old templates/ folder is gone"; else ok "old templates/ folder is gone"; fi
 finish
