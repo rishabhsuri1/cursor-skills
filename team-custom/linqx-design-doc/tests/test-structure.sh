@@ -28,8 +28,8 @@ python3 -c '
 import json, sys
 d = json.load(open(sys.argv[1]))
 assert d["name"] == "linqx-design-doc", d["name"]
-assert d["version"] == "0.3.0", d["version"]
-' "$PLUGIN_ROOT/.cursor-plugin/plugin.json" && ok "plugin.json valid & version 0.3.0" || fail "plugin.json valid & version 0.3.0"
+assert d["version"] == "0.4.0", d["version"]
+' "$PLUGIN_ROOT/.cursor-plugin/plugin.json" && ok "plugin.json valid & version 0.4.0" || fail "plugin.json valid & version 0.4.0"
 
 R="$PLUGIN_ROOT/rules/linqx-design-doc.mdc"
 assert_file_contains "rule has alwaysApply: false" "$R" "alwaysApply: false"

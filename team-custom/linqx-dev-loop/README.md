@@ -1,6 +1,6 @@
 # linqx-dev-loop
 
-LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.5.0). A parent agent runs a fixed state machine: a **Builder** sub-agent changes the code, a script validates it, a fresh **Judge** checks the diff against the request and the approved design (`docs/designs/<work-item>/approved.md` from linqx-design-doc), a **Diagnoser** plans the fix after a miss. After a passing pass, two post-loop gates run outside the inner Dev Loop: a fresh read-only **Code Reviewer** from `linqx-code-review` reviews the local diff (max 3 rounds; High and Medium block, Low is advisory; the same Builder auto-fixes), then the same Builder updates the architecture graph once. Then the feature is promoted and a PR is raised per linqx-branching-strategy. The loop is capped at 5 passes. Briefs go to the sub-agents as files, and a progress file survives context loss. The roles are prompt files, not skills.
+LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.6.0). A parent agent runs a fixed state machine: a **Builder** sub-agent changes the code, a script validates it, a fresh **Judge** checks the diff against the request and the approved design (`docs/designs/<work-item>/approved.md` from linqx-design-doc), a **Diagnoser** plans the fix after a miss. After a passing pass, two post-loop gates run outside the inner Dev Loop: a fresh read-only **Code Reviewer** from `linqx-code-review` reviews the local diff (max 3 rounds; High and Medium block, Low is advisory; the same Builder auto-fixes), then the same Builder updates the architecture graph once. Then the feature is promoted and a PR is raised per linqx-branching-strategy. The loop is capped at 5 passes. Briefs go to the sub-agents as files, and a progress file survives context loss. The roles are prompt files, not skills.
 
 ## Prerequisites
 
@@ -45,6 +45,7 @@ LINQX development loop for frac-pro-ops and chat-ai (Cursor plugin, v0.5.0). A p
 | `skills/linqx-dev-loop/scripts/check-design-gate.sh` | Warn-only `S0 DESIGN-CHECK`: looks up the approved design on the `docs/designs` branch (fallback: current branch), saves a local copy, and always exits 0 |
 | `skills/linqx-dev-loop/references/design-gate.md` | `S0 DESIGN-CHECK` protocol (docs/designs branch lookup, fallbacks, warning and continue) |
 | `skills/linqx-dev-loop/scripts/check-progress.sh` | Checks `progress.md` against its two validation rules |
+| `skills/linqx-dev-loop/references/review-fixes.md` | PR review comment fix protocol, `decisions.md` bookkeeping, conflict pause and strict scope guardrails |
 | `skills/linqx-dev-loop/references/progress-file.md` | Progress file format (header, `STATE:`, `PASS`, `REVIEW` and `GRAPH` lines), resume, two validation rules, why the cap is 5 |
 | `skills/linqx-dev-loop/references/post-loop.md` | Post-loop gates P4B (Code Review with `linqx-code-review`, max 3 rounds, `review-cap`) and P4C (architecture graph, once), and their resume rules |
 | `skills/linqx-dev-loop/references/placeholders.md` | Placeholders the parent fills in briefs, including the Code Reviewer's |
