@@ -1,13 +1,17 @@
 ---
 name: linqx-branching-strategy
-description: "LINQX branching, merge and pull request strategy for frac-pro-ops (and the chat-ai exception) on Azure DevOps FracPro-OPS. Use when a developer creates or cuts a branch, names a feature branch, merges, resolves merge conflicts, promotes or releases a change to QA, UAT, pre-prod or production, or raises or targets a PR, e.g. 'create a branch for US 164772', 'merge to QA', 'raise PR to UAT', 'promote to pre-prod'."
+description: "LINQX branching, merge and pull request strategy for frac-pro-ops (and the chat-ai exception) on Azure DevOps FracPro-OPS, and, via CLASSIC-BRANCHING-STRATEGY.md, for Classic/LivePlus, MiniFrac and Core+ frontend and backend (fracpro-agile, fracprowebsrv, scalable-ingest-service, Core Plus experimental-*). Use when a developer creates or cuts a branch, names a feature branch, merges, resolves merge conflicts, promotes or releases a change to QA, UAT, pre-prod or production, or raises or targets a PR, e.g. 'create a branch for US 164772', 'merge to QA', 'raise PR to UAT', 'promote to pre-prod'."
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 1.7.1
+  version: 1.8.0
 ---
 
 # LINQX branching strategy (frac-pro-ops, chat-ai)
+
+## Which strategy applies (check the repo first)
+- **Classic/LivePlus, MiniFrac, Core+ frontend and backend:** when the work is in the Live Plus project repo `fracpro-agile` (Liveplus UI, MiniFrac UI, Core+ UI), the Fracpro-Classic project repos `fracprowebsrv` or `scalable-ingest-service`, or the Core Plus project `experimental-*` repos (`experimental-ui`, `experimental-server`, `experimental-engine`, `experimental-libs`), read and follow [CLASSIC-BRANCHING-STRATEGY.md](CLASSIC-BRANCHING-STRATEGY.md) in this folder instead of the sections below. Those repos do not use the frac-pro-ops `release_*` / `unified_*` flow. Use the Live Plus `fracpro-agile` remote; a `fracpro-agile` copy in FracPro-OPS is a different repo.
+- **frac-pro-ops and chat-ai:** follow the rest of this file unchanged.
 
 **Guardrails:** this skill is the single owner of branching, merging and PR promotion; other plugins defer to it. Never merge into, commit or push directly to any `unified_*` branch or any `release_*` branch; push only the feature branch; never force-push; never approve, complete, auto-complete or merge any PR yourself; never create, change or delete ADO service hooks. Once the developer picks the base branch on the card (0.6a), create the feature branch, and after implementation push the reviewed feature branch and raise the PR **feature branch → `release_<env>`** without asking for further confirmation (see section 7 for the few questions that remain).
 

@@ -54,8 +54,8 @@ assert_contains "branching-strategy chat-ai section: card" "$chat" 'card in 0.6a
 assert_contains "branching-strategy chat-ai section: xena-uat" "$chat" 'xena-uat'
 assert_file_contains "branching-strategy: never merges or pushes to shared branches" "$BS" 'Never merge into, commit or push directly to any `unified_*` branch or any `release_*` branch; push only the feature branch'
 assert_file_contains "branching-strategy: guardrail kept (no force-push)" "$BS" 'never force-push'
-assert_file_contains "branching-strategy 1.7.1 in frontmatter" "$BS" 'version: 1.7.1'
-assert_file_contains "branching-strategy plugin.json 1.7.1" "$PLUGIN_ROOT/../linqx-branching-strategy/.cursor-plugin/plugin.json" '"version": "1.7.1"'
+assert_file_contains "branching-strategy 1.8.0 in frontmatter" "$BS" 'version: 1.8.0'
+assert_file_contains "branching-strategy plugin.json 1.8.0" "$PLUGIN_ROOT/../linqx-branching-strategy/.cursor-plugin/plugin.json" '"version": "1.8.0"'
 # ---- a2. branching-strategy 1.4.0: four mandatory confirmations removed, kept prompts and guardrails stay ----
 assert_file_lacks "BS 1.4.0: no guardrail 'only after the user confirms'" "$BS" 'only after the user confirms'
 assert_file_lacks "BS 1.4.0: 1.4 no longer confirms base and name before creating" "$BS" 'Confirm the chosen base and the name'
