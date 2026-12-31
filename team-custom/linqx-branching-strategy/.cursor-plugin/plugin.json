@@ -1,6 +1,6 @@
 {
   "name": "linqx-branching-strategy",
-  "description": "LINQX team skill + rule: branching, merge and PR promotion strategy for frac-pro-ops (feature cut from the source branch the developer chooses, PR from the feature branch to release_qa / release_uat / release_preprod; release to unified PR only on explicit request) and the chat-ai branch note",
+  "description": "LINQX team skill + rule: branching, merge and PR promotion strategy for frac-pro-ops (feature cut from the source branch the developer chooses, PR from the feature branch to release_qa / release_uat / release_preprod; release to unified PR only on explicit request), the chat-ai branch note, and, via CLASSIC-BRANCHING-STRATEGY.md, Classic/LivePlus, MiniFrac and Core+ (fracpro-agile, fracprowebsrv, scalable-ingest-service and the Core Plus experimental-* repos)",
   "version": "1.8.0",
   "author": { "name": "Rishabh Suri" },
   "license": "UNLICENSED",
