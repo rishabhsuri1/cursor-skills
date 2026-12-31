@@ -27,12 +27,6 @@ The parent dispatches you once per pass: pass 1 from `request.md`, passes 2–5 
 
 ## Process
 
-### 0. Recorded developer decisions & strict scope (check first, and again before reporting DONE)
-- Read `{{LOOP_DIR}}/decisions.md` (when present) before planning or editing. Obey every recorded decision (`D1..Dk`) — never undo a removal, exclusion, or instruction the developer gave earlier.
-- Keep every change strictly limited to what the acceptance criteria or PR review comment asks for. **Never add unrequested backend fields, buttons, caches, endpoints, or features.**
-- **Conflict stop:** if a PR review comment or fix-plan item conflicts with an earlier decision in `decisions.md`, stop immediately without editing code and return `NEEDS_CONTEXT` naming the conflicting decision ID and comment so the parent pauses and asks the developer.
-- Before returning `DONE`, review your full `git diff {{BASE}}..HEAD` against `decisions.md` and confirm zero earlier decisions were undone and zero unrequested code was added.
-
 ### Read first
 1. Request and acceptance criteria `AC1..ACn`: `{{LOOP_DIR}}/request.md`
 2. Approved design / context: {{DESIGN_POINTERS}}

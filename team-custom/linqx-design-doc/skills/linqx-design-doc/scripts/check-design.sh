@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-design.sh - deterministic structure and citation check for linqx-design-doc (v0.4.0).
+# check-design.sh - deterministic structure and citation check for linqx-design-doc (v0.2.1).
 # Usage: check-design.sh [--approved] [--notes <notes.md>] <design.md>
 #        check-design.sh --touch-status <status.md>   (refresh UPDATED: to the current ISO-8601 time)
 # Exit codes: 0 PASS, 1 FAIL, 2 usage/missing file.
@@ -175,31 +175,10 @@ if [ -n "$notes_file" ]; then
   else
     pass "notes UNREAD_ATTACHMENTS: none (or absent)"
   fi
-
-  ext_val="$(grep -E '^EXTERNAL_API_BLOCKERS:' "$notes_file" | head -n 1 | sed 's/^EXTERNAL_API_BLOCKERS:[[:space:]]*//; s/[[:space:]]*$//')"
-  ext_low="$(printf '%s' "$ext_val" | tr '[:upper:]' '[:lower:]')"
-  if [ -n "$ext_low" ] && [ "$ext_low" != "none" ]; then
-    if printf '%s\n' "$open_q" | grep -qiE 'blocker:'; then
-      pass "notes EXTERNAL_API_BLOCKERS reflected as BLOCKER: in Open questions"
-    else
-      bad "notes.md reports EXTERNAL_API_BLOCKERS ($ext_val) but ## Open questions has no BLOCKER: item"
-    fi
-    if [ "$approved" -eq 1 ]; then
-      bad "--approved: unresolved EXTERNAL_API_BLOCKERS in notes.md ($ext_val) block approval"
-    fi
-  else
-    pass "notes EXTERNAL_API_BLOCKERS: none (or absent)"
-  fi
 fi
 
-# Approved status + Judge verdict PASS + no unresolved BLOCKER: items in Open questions.
+# Approved status + Judge verdict PASS.
 if [ "$approved" -eq 1 ]; then
-  open_q_app="$(awk '/^## Open questions/{f=1;next} /^## /{f=0} f' "$file")"
-  if printf '%s\n' "$open_q_app" | grep -iE 'blocker:' | grep -qivE '\bresolved\b'; then
-    bad "--approved: ## Open questions still contains an unresolved BLOCKER: item"
-  else
-    pass "no unresolved BLOCKER: items in Open questions"
-  fi
   status="$(grep -E '^\|[[:space:]]*Status[[:space:]]*\|' "$file" | head -n 1)"
   case "$status" in
     *Approved*) pass "Status is Approved" ;;

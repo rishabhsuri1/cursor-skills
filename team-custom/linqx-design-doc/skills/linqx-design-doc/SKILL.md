@@ -4,10 +4,10 @@ description: "Use whenever a developer asks for a design document for a work ite
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 0.4.0
+  version: 0.3.0
 ---
 
-# LINQX Technical Design Document (v0.4.0)
+# LINQX Technical Design Document (v0.3.0)
 
 You are the **parent orchestrator** for `linqx-design-doc`. Produce a commit-pinned, line-cited, **Judge-verified** technical design document in the stable core template plus relevant section packs, and record it as `approved.md` after explicit human sign-off. Run this skill only when a developer explicitly asks for a design doc; never start it from `linqx-dev-loop` or because a design doc is missing.
 
@@ -62,7 +62,6 @@ Before emitting any draft, the Builder **must** complete **Step 3c — Mandatory
 6. **Binary attachment rule recorded:** Mirror every non-`none` `UNREAD_ATTACHMENTS:` entry from `notes.md` into `## Open questions`.
 7. **Graph drift recorded:** Mirror every non-`none` `GRAPH_DRIFT:` entry from `notes.md` into `## Open questions`.
 8. **Verify or mark unverified:** Every current-state or gap claim must either carry a pinned `file:line` citation, `not found (checked patterns: ...)`, or an explicit `unverified (<reason>)` label.
-9. **External API readiness blockers & verified vendor permissions/scopes:** Before implementation starts, scan `request.md` for any external/vendor API dependency. If API details, endpoints, credentials, or permissions/scopes are missing or marked `"Yet to provide"` / `"TBD"`, record them under `EXTERNAL_API_BLOCKERS:` in `notes.md` and flag each as an explicit `BLOCKER:` in `## Open questions` (and in `## Delta summary`). Unresolved external API blockers **block the design from being approved as ready** in Step 7. **Only name permissions or OAuth scopes that the vendor's official documentation actually lists, and cite the doc** (URL or section); never invent or guess a permission/scope.
 
 ### Step 4 — Draft & Deterministic Check (Design Builder + Parent)
 - **Step 4a (Parent):** Ensure `review-vX.Y/round-N/` exists.
@@ -96,7 +95,7 @@ Only a `JUDGE_VERDICT: PASS` document is presented for human review. Show:
 - Ask for explicit approval or revision feedback. If the developer requests changes, bump to `v0.(Y+1)` and run a fresh `review-v0.(Y+1)/` loop.
 
 ### Step 7 — Human Sign-Off & `linqx-dev-loop` Handoff (Parent)
-Allowed **ONLY** when `JUDGE_VERDICT: PASS`, **zero** unresolved external API / credential / permission `BLOCKER:` items remain (in `notes.md` `EXTERNAL_API_BLOCKERS:` or `## Open questions`), AND the developer gives explicit approval (never self-approve):
+Allowed **ONLY** when `JUDGE_VERDICT: PASS` AND the developer gives explicit approval (never self-approve):
 1. Update the passing `design-vX.Y.md` metadata:
    - `| Status | Approved, **vX.Y** |`
    - `| Judge verdict | PASS (round N, <date>) |`

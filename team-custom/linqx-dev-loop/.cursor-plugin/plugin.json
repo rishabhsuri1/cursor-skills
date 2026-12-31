@@ -1,7 +1,7 @@
 {
   "name": "linqx-dev-loop",
-  "description": "LINQX team skill + rule + sessionStart hook (v0.6.0): starts with a warn-only S0 DESIGN-CHECK that looks up the approved design on the docs/designs branch and, if none is found, warns and continues (the loop never writes or starts a design doc); parent-orchestrated Builder, Judge and Diagnoser sub-agents, a progress file, pause-and-resume for human input, a 5-pass cap, post-loop Code Review + architecture graph gates, a PR step following linqx-branching-strategy, and review-fix guardrails (decisions.md bookkeeping, conflict pause, strict scope)",
-  "version": "0.6.0",
+  "description": "LINQX team skill + rule + sessionStart hook (v0.5.0): starts with a warn-only S0 DESIGN-CHECK that looks up the approved design on the docs/designs branch and, if none is found, warns and continues (the loop never writes or starts a design doc); parent-orchestrated Builder, Judge and Diagnoser sub-agents, a progress file, pause-and-resume for human input, a 5-pass cap, post-loop Code Review + architecture graph gates, and a PR step following linqx-branching-strategy",
+  "version": "0.5.0",
   "author": {
     "name": "Rishabh Suri"
   },

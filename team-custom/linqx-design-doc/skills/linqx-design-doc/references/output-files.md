@@ -1,4 +1,4 @@
-# linqx-design-doc output files (v0.4.0)
+# linqx-design-doc output files (v0.3.0)
 
 ## Working folder: `.linqx/design/<work-item>/` (local, git-ignored)
 
@@ -62,7 +62,6 @@ Include these exact top-level lines in `notes.md` (use `none` when there is noth
 ```markdown
 GRAPH_DRIFT: none | <one-line summary of each graph vs. pinned-code mismatch>
 UNREAD_ATTACHMENTS: none | <filename (date, impact)>
-EXTERNAL_API_BLOCKERS: none | <missing external API details, credentials, or permissions/scopes>
 PIN_REASON: default | uat-deployed (<reason>) | custom (<reason>)
 ```
 When `GRAPH_DRIFT:` is anything other than `none`, `check-design.sh --notes` requires `## Open questions` in the design doc to mention graph drift.

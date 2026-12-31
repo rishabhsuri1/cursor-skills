@@ -1,4 +1,4 @@
-# linqx-design-doc (v0.4.0)
+# linqx-design-doc (v0.3.0)
 
 LINQX team plugin that produces commit-pinned, line-cited, Judge-verified technical design documents before implementation begins in `linqx-dev-loop`.
 
@@ -21,12 +21,8 @@ LINQX team plugin that produces commit-pinned, line-cited, Judge-verified techni
 - **Publish at sign-off**: Step 7 runs `scripts/publish-design.sh <story-id>` (`--dry-run` to preview), which publishes the approved doc to `docs/designs/<story-id>/approved.md` on the docs-only branch `docs/designs` through a temporary worktree, with no force-push and without switching or dirtying the developer's branch. The design doc is never committed to a feature branch. If `docs/designs` is missing or the push is rejected for permissions, it stops, keeps the local `.linqx/design/<story-id>/approved.md`, and says to ask Rishabh Suri or Srihari Vellaturi.
 - **ADO attachment**: after asking the developer, the approved doc is attached to the ADO work item as an `AttachedFile`; if ADO tools are unavailable, the manual step is printed.
 
-## What v0.4.0 adds
-- **External API readiness blockers (`EXTERNAL_API_BLOCKERS:`)**: missing external API details, endpoints, credentials, or permissions/scopes (for example, marked `"Yet to provide"` or `"TBD"`) must be recorded in `notes.md`, flagged as explicit `BLOCKER:` items in `## Open questions`, and block Step 7 approval (enforced by both Design Judge Criterion #6 `EXTERNAL_API_GATE` and `check-design.sh --approved`).
-- **Verified vendor permissions/scopes only**: only permissions or OAuth scopes actually listed in the vendor's official documentation may be named, with a doc citation; invented or guessed scopes fail Judge review.
-
 ## Layout
-- `.cursor-plugin/plugin.json` — plugin manifest (`0.4.0`)
+- `.cursor-plugin/plugin.json` — plugin manifest (`0.3.0`)
 - `rules/linqx-design-doc.mdc` — companion rule (`alwaysApply: false`)
 - `skills/linqx-design-doc/SKILL.md` — parent workflow (single source of truth)
 - `skills/linqx-design-doc/roles/` — `design-builder.md`, `design-judge.md`, `design-diagnoser.md`

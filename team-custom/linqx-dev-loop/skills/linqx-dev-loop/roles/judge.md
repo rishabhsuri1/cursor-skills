@@ -20,7 +20,7 @@ The parent starts a **new** Judge every pass, after `validate.sh` has run and `d
 | This pass's folder | `{{LOOP_DIR}}/pass-{{PASS}}/` |
 
 ## Your inputs (these files and nothing else)
-1. **Request, acceptance criteria** `AC1..ACn` **and recorded developer decisions**: `{{LOOP_DIR}}/request.md` and `{{LOOP_DIR}}/decisions.md` (when present)
+1. **Request and acceptance criteria** `AC1..ACn`: `{{LOOP_DIR}}/request.md`
 2. **Diff** `git diff {{BASE}}..{{HEAD}}`, written by the parent: `{{LOOP_DIR}}/pass-{{PASS}}/diff.patch`
 3. **Validation report** (raw tool results from the Builder's checks): `{{LOOP_DIR}}/pass-{{PASS}}/validation-report.md`
 4. **Approved design**: {{DESIGN_POINTERS}}. When this names an approved design, judge against it as well as `request.md`. When it is `none` (no approved design doc was found at dev-loop start), judge against `request.md` only and note under Notes that no approved design was available.
@@ -48,8 +48,7 @@ You are **not** given `builder-report.md`, the Builder's plan, its reasoning or 
    - The implementation follows the design's detailed design (section 4) where it is specific.
    Record this under "Design compliance" in the report. A design mismatch on a criterion makes that criterion PARTIAL or NO; unlisted extra changes are listed as Extra.
 7. **Not yours: code review and the architecture graph.** Code quality review of the diff (security, bugs, lean code, promotion risk) is done after the inner Dev Loop by the post-loop Code Review (`linqx-code-review`), and the architecture graph is updated once after that. Don't add findings about either.
-8. **Recorded decisions & strict scope check:** when `{{LOOP_DIR}}/decisions.md` exists, check the entire diff against every recorded decision (`D1..Dk`). Undoing or violating any recorded developer decision (e.g. restoring a removed call, cache or button) or adding unrequested fields, buttons or features beyond what the request / PR review comment asks for is a **Decision/scope violation** and forces `OVERALL: NO`.
-9. **Your verdict is about the request and recorded decisions:** `OVERALL: YES` if **every** criterion is YES and there are **zero** decision violations or unrequested features/fields/buttons, otherwise `NO`. Don't fold the script's result into it: the parent combines the two (a pass needs the script's `OVERALL: PASS` **and** your YES). Minor incidental extras that don't violate scope or decisions must still be listed under Extra.
+8. **Your verdict is about the request only:** `OVERALL: YES` if **every** criterion is YES, otherwise `NO`. Don't fold the script's result into it: the parent combines the two (a pass needs the script's `OVERALL: PASS` **and** your YES). Extra findings don't block a YES on their own, but must be listed so the developer sees them.
 
 ## Output (strict)
 
