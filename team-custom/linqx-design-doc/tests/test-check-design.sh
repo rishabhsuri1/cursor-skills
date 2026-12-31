@@ -58,4 +58,29 @@ bash "$CHECK" --touch-status "$ST" "$FIX/valid-draft.md" >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "--touch-status combined with design file is exit 2" || fail "--touch-status combined with design file is exit 2" "exit $rc"
 rm -rf "$TS_DIR"
 
+# v0.4.0: EXTERNAL_API_BLOCKERS in notes.md and BLOCKER: gating in --approved
+EXT_DIR="$(mktemp -d)"
+cat > "$EXT_DIR/notes-ext.md" <<'EOF_EXTN'
+GRAPH_DRIFT: none
+UNREAD_ATTACHMENTS: none
+EXTERNAL_API_BLOCKERS: HubSpot API details marked "Yet to provide"
+PIN_REASON: default
+EOF_EXTN
+
+# Draft without BLOCKER: in Open questions fails when notes has EXTERNAL_API_BLOCKERS
+assert_exit "notes EXTERNAL_API_BLOCKERS missing from Open questions fails" 1 "$CHECK" --notes "$EXT_DIR/notes-ext.md" "$FIX/valid-draft.md"
+
+# Draft with BLOCKER: in Open questions passes draft check, but FAILS --approved
+sed 's/^1\. None\./1. BLOCKER: HubSpot API details and OAuth scopes marked "Yet to provide"./' "$FIX/valid-draft.md" > "$EXT_DIR/draft-with-blocker.md"
+assert_exit "draft with BLOCKER: in Open questions passes --notes check" 0 "$CHECK" --notes "$EXT_DIR/notes-ext.md" "$EXT_DIR/draft-with-blocker.md"
+
+sed 's/^1\. None\./1. BLOCKER: HubSpot API details and OAuth scopes marked "Yet to provide"./' "$FIX/valid-approved.md" > "$EXT_DIR/approved-with-blocker.md"
+assert_exit "--approved fails when Open questions has unresolved BLOCKER:" 1 "$CHECK" --approved "$EXT_DIR/approved-with-blocker.md"
+assert_exit "--approved --notes fails when notes has EXTERNAL_API_BLOCKERS" 1 "$CHECK" --approved --notes "$EXT_DIR/notes-ext.md" "$EXT_DIR/approved-with-blocker.md"
+
+sed 's/^1\. None\./1. BLOCKER (RESOLVED): HubSpot API details and verified scopes added in Section 4./' "$FIX/valid-approved.md" > "$EXT_DIR/approved-resolved-blocker.md"
+assert_exit "--approved passes when BLOCKER is marked RESOLVED and notes is clean" 0 "$CHECK" --approved --notes "$FIX/notes-clean.md" "$EXT_DIR/approved-resolved-blocker.md"
+
+rm -rf "$EXT_DIR"
+
 finish

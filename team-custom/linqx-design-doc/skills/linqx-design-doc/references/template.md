@@ -97,7 +97,7 @@ Short scannable summary for human review (about 5–10 lines), written by the Bu
 Assumptions: <approved design, ACs clear, loop runs within its 5-pass cap>. Add <x> if <open question resolves the costly way>.
 
 ## Open questions
-1. … (Must include any `GRAPH_DRIFT:`, `UNREAD_ATTACHMENTS:`, or `pin_reason: uat-deployed` confirmation items from `notes.md`, or explicitly state `None.` only when all three are `none` / default.)
+1. … (Must include any `GRAPH_DRIFT:`, `UNREAD_ATTACHMENTS:`, `EXTERNAL_API_BLOCKERS:` prefixed with `BLOCKER:`, or `pin_reason: uat-deployed` confirmation items from `notes.md`. Any missing external API details, credentials, or permissions/scopes—e.g. `"Yet to provide"`—must be prefixed with `BLOCKER:` and block Step 7 approval until resolved. Any vendor permissions/scopes named in Section 4 must cite official vendor documentation. Explicitly state `None.` only when all markers are `none` / default.)
 ```
 
 ## Effort calibration rules

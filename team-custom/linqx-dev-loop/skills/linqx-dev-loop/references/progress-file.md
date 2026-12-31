@@ -6,7 +6,7 @@ The progress file is the loop's memory. The parent writes it as the loop runs, s
 
 - Path: `.linqx/dev-loop/<work-item>/progress.md` in the working repo (frac-pro-ops or chat-ai). `<work-item>` is the bare ADO ID, e.g. `.linqx/dev-loop/164772/`. This folder is `LOOP_DIR` in SKILL.md and the role files.
 - Never committed or pushed. At `S1 REQUEST` the parent adds `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (`.git/info/exclude`, local to the clone). Only if a file under `.linqx/` ever shows up staged (`git diff --cached --name-only`) does the parent unstage it and add a `.linqx/` line to `.gitignore`, which then goes through the normal commit with the developer's confirmation.
-- One file per work item. A second loop on the same work item starts only after the first is `PASSED` or `STOPPED`. Archive the old folder as `.linqx/dev-loop/<work-item>-<YYYYMMDD-HHMM>/` first.
+- One file per work item. A second unrelated loop on the same work item starts only after the first is `PASSED` or `STOPPED` (archive the old folder as `.linqx/dev-loop/<work-item>-<YYYYMMDD-HHMM>/` first). **Exception — PR review comment fixes:** reuse the existing `LOOP_DIR` and preserve `decisions.md` and `request.md` intact ([references/review-fixes.md](review-fixes.md)).
 - Only the **parent** writes it. Sub-agents never open it. The parent copies earlier `PASS` lines into the Diagnoser brief as `{{PRIOR_PASS_LINES}}`.
 
 ## 2. Format
@@ -76,6 +76,7 @@ Questions: `builder-report.md` (builder), `fix-plan.md` "Needs human" (diagnoser
 .linqx/dev-loop/<work-item>/
 ├── progress.md            this spec
 ├── request.md             raw request, then AC1..ACn, target environment and "Open questions" (S1)
+├── decisions.md           append-only developer decisions/instructions (D1..Dk); preserved across review fixes
 ├── branch-proposal.md     source-branch card options shown at S2
 ├── release-proposal.md    a question linqx-branching-strategy asks during P5 (only if paused)
 ├── setup-input.md         developer's answers during setup (only if paused)
@@ -156,6 +157,7 @@ Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working
 | File | Written by | Read by |
 |---|---|---|
 | `request.md` | Parent (setup) | Builder, Judge, Diagnoser |
+| `decisions.md` | Parent (append-only) | Builder, Judge, Diagnoser |
 | `progress.md` | Parent only | Parent |
 | `pass-N/builder-brief.md` | Parent | Builder |
 | `pass-N/builder-report.md` | Builder | Parent, Diagnoser (**never the Judge**) |

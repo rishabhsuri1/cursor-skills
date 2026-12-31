@@ -43,7 +43,7 @@ It is a DEVELOPMENT request when it asks to implement or fix code for a work ite
 - Development intent: develop, implement, fix bug, bugfix, start work on, build this, pick up, code this, work on US / task / bug.
 - Work item IDs: a bare 5-6 digit ADO ID (164772), US 164772, Task 164351, Bug 12345, #164772, or an ADO work item link (https://dev.azure.com/<org>/<project>/_workitems/edit/<id>).
 - A work item ID together with an action verb (implement, fix, build, develop, code, start, pick up, work on) counts as development.
-- Resuming a linqx-dev-loop, or answering one of its questions, also counts.
+- Addressing/fixing PR review comments on a work item, resuming a linqx-dev-loop, or answering one of its questions, also counts.
 
 It is NOT a development request when it is a question (how does, explain, what is, why), a review, research, docs, an ADR, an estimation, or anything else that doesn'"'"'t ask for code changes. A work item ID alone, without an action verb, is not enough.
 

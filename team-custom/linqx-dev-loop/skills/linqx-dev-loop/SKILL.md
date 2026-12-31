@@ -1,10 +1,10 @@
 ---
 name: linqx-dev-loop
-description: "Use when a developer asks to build, implement or fix a LINQX work item or request end to end in frac-pro-ops or chat-ai, e.g. 'run the dev loop for US 164772', 'implement AB#<id> and open a PR when it passes', 'build this with Builder and Judge', a work item ID plus an action verb, or to resume or answer a paused or interrupted linqx-dev-loop. Not for questions, reviews, research, docs, ADRs, estimations, or quick edits."
+description: "Use when a developer asks to build, implement or fix a LINQX work item or request end to end in frac-pro-ops or chat-ai, e.g. 'run the dev loop for US 164772', 'implement AB#<id> and open a PR when it passes', 'build this with Builder and Judge', a work item ID plus an action verb, to address/fix PR review comments on a work item, or to resume or answer a paused or interrupted linqx-dev-loop. Not for questions, reviews, research, docs, ADRs, estimations, or quick edits."
 license: UNLICENSED
 metadata:
   author: Rishabh Suri (LINQX team, WalkingTree Technologies)
-  version: 0.5.0
+  version: 0.6.0
 ---
 
 # LINQX dev loop (parent)
@@ -20,6 +20,7 @@ Related skills (named, not linked):
 - The developer wants a work item implemented end to end by sub-agents, with an independent check before any PR: run this loop.
 - A quick edit: handle directly without the loop.
 - A loop is paused or interrupted: resume it from the progress file.
+- PR review comment fixes: route back through the original dev loop, never patched ad hoc ([references/review-fixes.md](references/review-fixes.md)).
 
 ## How it's triggered
 
@@ -51,7 +52,7 @@ Sub-agent rules:
 
 ## Files
 
-Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working repo, never committed: `request.md`, `progress.md`, `pass-N/` (briefs, reports, `diff.patch`), post-loop `review-R/` and `graph-update/`, and the PR/branch files. Who writes and reads each: [references/progress-file.md](references/progress-file.md), section 7 (folder layout: section 3). Briefs hold paths and a few facts, never chat or the Builder's reasoning. `builder-report.md` is **never** shown to the Judge or the Code Reviewer.
+Everything lives in `.linqx/dev-loop/<work-item>/` (= `LOOP_DIR`) in the working repo, never committed: `request.md`, `decisions.md`, `progress.md`, `pass-N/` (briefs, reports, `diff.patch`), post-loop `review-R/` and `graph-update/`, and the PR/branch files. Who writes and reads each: [references/progress-file.md](references/progress-file.md), section 7 (folder layout: section 3). Briefs hold paths and a few facts, never chat or the Builder's reasoning. `builder-report.md` is **never** shown to the Judge or the Code Reviewer.
 
 ## Placeholders you fill
 
@@ -63,7 +64,7 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 
 **Setup (once).** The progress file exists from the first step, so every human wait can be saved and resumed.
 0. `S0 DESIGN-CHECK` (warning only): run `bash <scripts>/check-design-gate.sh <work-item>` (add `--parent-story` for a child Task/Bug, `--design-path` if the developer gave one; [references/design-gate.md](references/design-gate.md)). Found: use the saved copy as design input. Missing: tell the developer "No approved design doc found for <id>; results may be impacted." and **continue**. Never stop, write or start a design doc, or invoke linqx-design-doc. This warning appears only here, never in `pr-preflight.sh`.
-1. `S1 REQUEST`: create `LOOP_DIR`, `request.md` (work item ID, the raw request, `Criteria: pending`), the progress header (`WORK_ITEM`, `REPO`, `BRANCH`, `BASE_BRANCH` and `BASE` = `pending`, `STARTED`) and `STATE: RUNNING | pass: 0`, and add `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (add a `.gitignore` line only if a `.linqx` file ever gets staged). Then fill `request.md`: title, acceptance criteria `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, write the questions under "Open questions" and `W1 WAIT` with role `criteria`; the loop starts only once there's a testable criterion.
+1. `S1 REQUEST`: create `LOOP_DIR`, `request.md` (work item ID, the raw request, `Criteria: pending`), the progress header (`WORK_ITEM`, `REPO`, `BRANCH`, `BASE_BRANCH` and `BASE` = `pending`, `STARTED`) and `STATE: RUNNING | pass: 0`, and add `.linqx/` to `.git/info/exclude` if `git check-ignore .linqx` says it isn't ignored (add a `.gitignore` line only if a `.linqx` file ever gets staged). Record every developer instruction/exclusion in append-only `decisions.md` ([references/review-fixes.md](references/review-fixes.md)). Fill `request.md`: title, acceptance criteria `AC1..ACn`, target environment (`qa`, `uat` or `preprod`). The criteria come from the work item text or the developer's request, nothing else. If either isn't detailed enough to judge against, write the questions under "Open questions" and `W1 WAIT` with role `criteria`; the loop starts only once there's a testable criterion.
 2. `S2 BRANCH`: branch base selection, naming, fetching and cutting follow **linqx-branching-strategy** sections 0–1, including its source-branch card and when to ask. Record the options shown in `branch-proposal.md`; `W1 WAIT` with role `branch` only while waiting for the developer's source-branch choice, never for a branch-name confirmation. Once the base is chosen, cut the feature branch (never push here), then set `BRANCH` and `BASE_BRANCH` to the exact chosen values. Skip only if already on this work item's branch, tree clean.
 3. `S3 BASE`: `BASE = git rev-parse HEAD`. Set once in the header, never changed. Every diff is `BASE..HEAD`, never `HEAD~1` and never the base branch tip.
 4. `S4 HEADER`: check that nothing in the header is still `pending`.
@@ -76,7 +77,7 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
    - `NEEDS_CONTEXT` → `W1 WAIT`, role `builder` (the report's "Questions for the developer").
 7. `P2 GATE`: read the last line of `validation-report.md` (written by `validate.sh`). Exit 0 and 1 are quality results. **Exit 2 (bad usage, or a dirty working tree) is not a quality FAIL**: no check ran. A missing report or `OVERALL` line means the script didn't finish, so resume the Builder once in the same pass to commit and re-run; if there's still none, record `FAIL`. Record PASS/FAIL for the progress file. **A script FAIL doesn't skip the Judge**: the Judge still runs so the Diagnoser gets both signals. While Sonar is parked, a Sonar `SKIPPED` is expected: it never fails the script, never blocks a Judge YES and never blocks a pass.
 8. `P3 DIFF`: `HEAD = git rev-parse HEAD`. **The report's `HEAD:` line must equal it**: the script only runs on a clean tree, so the report then describes exactly the commits the Judge will see. On a mismatch, re-run `validate.sh` yourself once (same `--base`, `--out`, `--stacks`) and re-read the result (this edits no code); if it still mismatches or exits 2, record `FAIL`. Write `pass-N/diff.patch` = `git diff BASE..HEAD`.
-9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md`, `diff.patch`, `validation-report.md` and `{{DESIGN_POINTERS}}` (never the Builder report). Parse `VERDICT`.
+9. `P4 JUDGE`: dispatch a **new** Judge sub-agent (never resumed) with a brief holding only `request.md` (+ `decisions.md` when present), `diff.patch`, `validation-report.md` and `{{DESIGN_POINTERS}}` (never the Builder report). Parse `VERDICT`.
    - **Pass = script `OVERALL: PASS` and Judge `YES`.** Both → write the `PASS` line → P4B (post-loop Code Review).
    - Judge `NO`, or script `FAIL` (even with a Judge YES), and N < 5 → P6.
    - Same, and N = 5 → write the `PASS` line → `STOP cap`. **The Diagnoser doesn't run after pass 5.**
@@ -90,7 +91,7 @@ The progress file ([references/progress-file.md](references/progress-file.md)) h
 
 **Pause (does not consume a pass).** Every human wait is saved here, in setup and in P5 too. Roles: `builder`, `diagnoser`, `criteria`, `branch`, `branching` (a question linqx-branching-strategy asks).
 14. `W1 WAIT`: save the questions first (Builder report, `fix-plan.md`, `request.md` "Open questions", `branch-proposal.md` or `release-proposal.md`). Append `STATE: PAUSED | pass: N | waiting_on: <role> | question: <short>`, post the questions verbatim (work item, pass, and the option to answer or end the loop), then wait. Dispatch nothing.
-15. `W2 ANSWER`: save the reply verbatim to `pass-N/human-input.md` (setup waits: `setup-input.md`), the decision is `resume` or `end`, then:
+15. `W2 ANSWER`: save the reply verbatim to `pass-N/human-input.md` (setup waits: `setup-input.md`), append any developer decision/constraint to `decisions.md`, the decision is `resume` or `end`, then:
     - `resume` → append `STATE: RUNNING | pass: N` and continue the state that raised the wait: `builder` → P1 of the same pass (re-brief the resumed Builder); `diagnoser` → P6 of the same pass (aim for a `FIXABLE` plan, then step 11); `criteria` → S1; `branch` → S2; `branching` → the step that asked (S2 or P5).
     - `end` → `STOP ended-by-human`.
 
@@ -126,6 +127,7 @@ If you lose context, or the developer asks to resume, read **the header and the 
 Pause (`W1 WAIT`) or `STOP`, and tell the developer.
 - The same check ID fails identically on two consecutive passes, or the Diagnoser proposes the same fix twice: pause (role `diagnoser`); never run that fix again.
 - Acceptance criteria are missing or vague and weren't refined: pause (role `criteria`); never invent them.
+- A PR review comment conflicts with an earlier recorded decision in `decisions.md`: stop and pause (role `criteria`) to ask the developer; never silently undo an earlier instruction or add unrequested fields, buttons or features.
 - `LINQX_SONAR_ENABLED` is set while Sonar is parked (S1 fails "not implemented"): `STOP`; never unset it or skip the row.
 - The report's `HEAD:` still differs from `git rev-parse HEAD` after your one re-run, or the tree is still dirty (exit 2) after the Builder committed: `STOP blocked`.
 - The Builder touched files outside the work item's scope or outside the repo: fail the pass and say so.
